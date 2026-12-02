@@ -15,6 +15,7 @@ from app.core.errors import (
     unhandled_exception_handler,
     validation_exception_handler,
 )
+from app.domains.auth.router import router as auth_router
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 
@@ -23,15 +24,16 @@ settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
     version=__version__,
-    summary="Foundation API for Kisan Link.",
+    summary="Kisan Link API.",
     description=(
-        "Phase 0 exposes service health only. Identity, listings, prices, crop identification, "
-        "orders, logistics, and payments are not implemented. "
+        "Phase 1 exposes service health and authentication foundations. Listings, prices, "
+        "crop identification, orders, logistics, and payments are not implemented yet. "
         "Error responses use the envelope in docs/api-conventions.md. "
         "The health route returns its own status document on both 200 and 503."
     ),
     openapi_tags=[
-        {"name": "health", "description": "Process and database reachability. No authentication."}
+        {"name": "health", "description": "Process and database reachability. No authentication."},
+        {"name": "auth", "description": "Registration, login, refresh, logout, and identity."},
     ],
 )
 
@@ -49,3 +51,4 @@ app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.add_exception_handler(Exception, unhandled_exception_handler)
 
 app.include_router(health_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")

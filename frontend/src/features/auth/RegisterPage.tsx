@@ -1,0 +1,168 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+
+import { ApiError } from '../../api/client'
+import { useAuth } from './useAuth'
+import type { SelfRegisterRole } from './types'
+
+export function RegisterPage() {
+  const { register } = useAuth()
+  const navigate = useNavigate()
+
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [role, setRole] = useState<SelfRegisterRole>('farmer')
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setErrorMessage(null)
+
+    if (fullName.trim().length < 2) {
+      setErrorMessage('Full name must be at least 2 characters.')
+      return
+    }
+    if (!email.trim()) {
+      setErrorMessage('Enter a valid email address.')
+      return
+    }
+    if (password.length < 8) {
+      setErrorMessage('Password must be at least 8 characters.')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await register({
+        full_name: fullName.trim(),
+        email: email.trim(),
+        password,
+        role,
+      })
+      navigate('/', { replace: true })
+    } catch (error) {
+      if (error instanceof ApiError) {
+        const detailMsg = error.details[0]?.message
+        setErrorMessage(detailMsg ? `${error.message} ${detailMsg}` : error.message)
+      } else {
+        setErrorMessage('Could not create your account right now. Please try again.')
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <section
+      aria-labelledby="register-heading"
+      className="mx-auto w-full max-w-md rounded-lg border border-line bg-card p-6"
+    >
+      <h2 id="register-heading" className="text-2xl font-semibold tracking-tight">
+        Create your account
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        Register as a farmer or consumer. Administrator accounts cannot self-register.
+      </p>
+
+      {errorMessage ? (
+        <div
+          role="alert"
+          className="mt-4 rounded-md border border-clay/40 bg-clay/10 px-3 py-2 text-sm text-clay"
+        >
+          {errorMessage}
+        </div>
+      ) : null}
+
+      <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4" noValidate>
+        <fieldset>
+          <legend className="text-sm font-medium">Account role</legend>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            {(['farmer', 'consumer'] as const).map((option) => (
+              <label
+                key={option}
+                className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium capitalize ${
+                  role === option
+                    ? 'border-field bg-field/10 text-field-dark'
+                    : 'border-line bg-paper text-ink'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={option}
+                  checked={role === option}
+                  onChange={() => setRole(option)}
+                />
+                {option}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div>
+          <label htmlFor="register-name" className="block text-sm font-medium">
+            Full name
+          </label>
+          <input
+            id="register-name"
+            type="text"
+            autoComplete="name"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="register-email" className="block text-sm font-medium">
+            Email address
+          </label>
+          <input
+            id="register-email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="register-password" className="block text-sm font-medium">
+            Password
+          </label>
+          <input
+            id="register-password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+          />
+          <p className="mt-1 text-xs text-muted">At least 8 characters.</p>
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-1 rounded-md bg-field px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-field-dark disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {submitting ? 'Creating account...' : 'Create account'}
+        </button>
+      </form>
+
+      <p className="mt-5 text-sm text-muted">
+        Already have an account?{' '}
+        <Link to="/login" className="font-semibold text-field underline">
+          Sign in
+        </Link>
+      </p>
+    </section>
+  )
+}

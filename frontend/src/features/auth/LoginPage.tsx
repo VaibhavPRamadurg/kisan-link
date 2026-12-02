@@ -1,0 +1,109 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+
+import { ApiError } from '../../api/client'
+import { useAuth } from './useAuth'
+
+export function LoginPage() {
+  const { login } = useAuth()
+  const navigate = useNavigate()
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setErrorMessage(null)
+
+    if (!email.trim() || !password) {
+      setErrorMessage('Enter both your email and password.')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await login({ email: email.trim(), password })
+      navigate('/', { replace: true })
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setErrorMessage(error.message)
+      } else {
+        setErrorMessage('Could not sign in right now. Please try again.')
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <section
+      aria-labelledby="login-heading"
+      className="mx-auto w-full max-w-md rounded-lg border border-line bg-card p-6"
+    >
+      <h2 id="login-heading" className="text-2xl font-semibold tracking-tight">
+        Sign in to Kisan Link
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        Use your farmer, consumer, or administrator account.
+      </p>
+
+      {errorMessage ? (
+        <div
+          role="alert"
+          className="mt-4 rounded-md border border-clay/40 bg-clay/10 px-3 py-2 text-sm text-clay"
+        >
+          {errorMessage}
+        </div>
+      ) : null}
+
+      <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4" noValidate>
+        <div>
+          <label htmlFor="login-email" className="block text-sm font-medium">
+            Email address
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="login-password" className="block text-sm font-medium">
+            Password
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-1 rounded-md bg-field px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-field-dark disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {submitting ? 'Signing in...' : 'Sign in'}
+        </button>
+      </form>
+
+      <p className="mt-5 text-sm text-muted">
+        New to Kisan Link?{' '}
+        <Link to="/register" className="font-semibold text-field underline">
+          Create an account
+        </Link>
+      </p>
+    </section>
+  )
+}
