@@ -2,9 +2,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+DEV_JWT_SECRET_PLACEHOLDER = "local-dev-only-change-in-production-kisan-link-secret"
 
 
 class Settings(BaseSettings):
@@ -20,6 +22,23 @@ class Settings(BaseSettings):
     app_env: Literal["local", "test", "production"] = "local"
     database_url: str = "postgresql+psycopg://kisan:kisan@localhost:5432/kisan_link"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    jwt_secret_key: str = DEV_JWT_SECRET_PLACEHOLDER
+    jwt_algorithm: str = "HS256"
+    access_token_ttl_minutes: int = 15
+    refresh_token_ttl_days: int = 7
+    cookie_secure: bool = False
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        if self.app_env == "production":
+            if self.jwt_secret_key == DEV_JWT_SECRET_PLACEHOLDER or len(self.jwt_secret_key) < 32:
+                raise ValueError(
+                    "JWT_SECRET_KEY must be set to a strong >=32-char secret in production."
+                )
+            if not self.cookie_secure:
+                raise ValueError("COOKIE_SECURE must be true in production.")
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:
