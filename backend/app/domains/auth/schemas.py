@@ -61,3 +61,8 @@ class AuthResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"
     expires_in: int
     user: UserSummary
+
+
+class PermissionsResponse(BaseModel):
+    role: Literal["farmer", "consumer", "admin"]
+    capabilities: list[str]

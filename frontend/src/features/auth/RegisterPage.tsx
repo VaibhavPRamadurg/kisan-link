@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { getHomePathForRole } from './roleHome'
 import { useAuth } from './useAuth'
 import type { SelfRegisterRole } from './types'
 
@@ -35,13 +36,13 @@ export function RegisterPage() {
 
     setSubmitting(true)
     try {
-      await register({
+      const registeredUser = await register({
         full_name: fullName.trim(),
         email: email.trim(),
         password,
         role,
       })
-      navigate('/', { replace: true })
+      navigate(getHomePathForRole(registeredUser.role), { replace: true })
     } catch (error) {
       if (error instanceof ApiError) {
         const detailMsg = error.details[0]?.message

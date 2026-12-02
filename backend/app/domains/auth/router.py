@@ -1,11 +1,19 @@
+from typing import Literal, cast
+
 from fastapi import APIRouter, Cookie, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.domains.auth.dependencies import get_current_user
+from app.domains.auth.dependencies import get_capabilities_for_role, get_current_user
 from app.domains.auth.models import User
-from app.domains.auth.schemas import AuthResponse, LoginRequest, RegisterRequest, UserSummary
+from app.domains.auth.schemas import (
+    AuthResponse,
+    LoginRequest,
+    PermissionsResponse,
+    RegisterRequest,
+    UserSummary,
+)
 from app.domains.auth.service import (
     build_user_summary,
     login_user,
@@ -116,3 +124,18 @@ def me(
     db: Session = Depends(get_db),  # noqa: B008
 ) -> UserSummary:
     return build_user_summary(db, current_user)
+
+
+@router.get(
+    "/permissions",
+    response_model=PermissionsResponse,
+    summary="Return the authenticated user's role and server-enforced capabilities",
+)
+def permissions(
+    current_user: User = Depends(get_current_user),  # noqa: B008
+) -> PermissionsResponse:
+    role = cast(Literal["farmer", "consumer", "admin"], current_user.role)
+    return PermissionsResponse(
+        role=role,
+        capabilities=get_capabilities_for_role(current_user.role),
+    )

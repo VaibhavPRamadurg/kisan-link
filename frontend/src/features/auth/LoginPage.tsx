@@ -1,12 +1,19 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { getHomePathForRole } from './roleHome'
 import { useAuth } from './useAuth'
+
+interface LoginLocationState {
+  from?: string
+}
 
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const fromPath = (location.state as LoginLocationState | null)?.from
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,8 +31,8 @@ export function LoginPage() {
 
     setSubmitting(true)
     try {
-      await login({ email: email.trim(), password })
-      navigate('/', { replace: true })
+      const signedInUser = await login({ email: email.trim(), password })
+      navigate(fromPath ?? getHomePathForRole(signedInUser.role), { replace: true })
     } catch (error) {
       if (error instanceof ApiError) {
         setErrorMessage(error.message)

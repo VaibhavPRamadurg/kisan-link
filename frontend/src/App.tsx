@@ -1,13 +1,18 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 
+import { AppShell } from './components/AppShell'
 import { HealthPanel } from './components/HealthPanel'
 import { AuthProvider } from './features/auth/AuthContext'
 import { LoginPage } from './features/auth/LoginPage'
+import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import { RegisterPage } from './features/auth/RegisterPage'
+import { getHomePathForRole } from './features/auth/roleHome'
+import { UnauthorizedPage } from './features/auth/UnauthorizedPage'
 import { useAuth } from './features/auth/useAuth'
+import { RoleWorkspacePage } from './features/workspaces/RoleWorkspacePage'
 
 const notBuilt = [
-  'Role-gated profiles & address book (Phase 1.3–1.4)',
+  'User profiles & geo-ready address book (Phase 1.4)',
   'Produce listings (Phase 2)',
   'Market prices with provenance (Phase 3)',
   'Crop identification demo foundation (Phase 4)',
@@ -39,6 +44,12 @@ function HomePage() {
                 </span>
               </p>
             </div>
+            <Link
+              to={getHomePathForRole(user.role)}
+              className="rounded-md bg-field px-3.5 py-2 text-sm font-semibold text-white hover:bg-field-dark"
+            >
+              Open {user.role} workspace
+            </Link>
           </div>
         ) : (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
@@ -83,68 +94,42 @@ function HomePage() {
   )
 }
 
-function Layout() {
-  const { status, user, logout } = useAuth()
-
-  return (
-    <div className="mx-auto flex min-h-svh max-w-3xl flex-col px-5 py-8">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
-        <div>
-          <Link to="/" className="text-sm font-semibold tracking-wide text-field uppercase">
-            Kisan Link
-          </Link>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Community Platform</h1>
-        </div>
-        <nav aria-label="Account navigation" className="flex items-center gap-3 text-sm">
-          {status === 'authenticated' && user ? (
-            <>
-              <span className="rounded-md bg-paper px-2.5 py-1 text-xs font-semibold uppercase text-field-dark">
-                {user.role}
-              </span>
-              <button
-                type="button"
-                onClick={() => void logout()}
-                className="rounded-md border border-line bg-card px-3 py-1.5 font-medium text-ink hover:bg-paper"
-              >
-                Sign out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="font-medium text-ink hover:text-field">
-                Sign in
-              </Link>
-              <Link
-                to="/register"
-                className="rounded-md bg-field px-3 py-1.5 font-semibold text-white hover:bg-field-dark"
-              >
-                Register
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
-
-      <main className="flex flex-1 flex-col gap-6 py-6">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-        </Routes>
-      </main>
-
-      <footer className="border-t border-line pt-4 text-sm text-muted">
-        Phase 1.2 — Authentication vertical slice.
-      </footer>
-    </div>
-  )
-}
-
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Layout />
+        <AppShell>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route
+              path="/farmer"
+              element={
+                <ProtectedRoute allowedRoles={['farmer']}>
+                  <RoleWorkspacePage role="farmer" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/consumer"
+              element={
+                <ProtectedRoute allowedRoles={['consumer']}>
+                  <RoleWorkspacePage role="consumer" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <RoleWorkspacePage role="admin" />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          </Routes>
+        </AppShell>
       </AuthProvider>
     </BrowserRouter>
   )
