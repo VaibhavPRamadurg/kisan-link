@@ -1,4 +1,4 @@
-.PHONY: api web check backend-check frontend-check migrate
+.PHONY: api web check backend-check frontend-check migrate seed-dev
 
 PY := .venv/bin
 
@@ -10,6 +10,9 @@ web:
 
 migrate:
 	cd backend && ../$(PY)/alembic upgrade head
+
+seed-dev:
+	cd backend && ../$(PY)/python -m app.scripts.seed_dev
 
 backend-check:
 	cd backend && ../$(PY)/ruff check . && ../$(PY)/ruff format --check . && ../$(PY)/mypy app && ../$(PY)/pytest
