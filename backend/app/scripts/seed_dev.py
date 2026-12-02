@@ -14,6 +14,7 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.domains.auth.models import User, UserRole
+from app.domains.products.models import ProduceUnit, Product
 from app.domains.users.models import Address, Profile
 
 
@@ -126,13 +127,76 @@ def seed_demo_users(
     return created_emails
 
 
+@dataclass(frozen=True)
+class DemoProductSpec:
+    slug: str
+    name: str
+    category: str
+    default_unit: ProduceUnit
+
+
+DEMO_PRODUCTS: tuple[DemoProductSpec, ...] = (
+    DemoProductSpec("tomato", "Tomato", "Vegetables", ProduceUnit.KG),
+    DemoProductSpec("onion-red", "Red Onion", "Vegetables", ProduceUnit.KG),
+    DemoProductSpec("potato", "Potato", "Vegetables", ProduceUnit.KG),
+    DemoProductSpec("spinach", "Spinach (Palak)", "Vegetables", ProduceUnit.BUNCH),
+    DemoProductSpec("coriander", "Fresh Coriander", "Spices & Herbs", ProduceUnit.BUNCH),
+    DemoProductSpec("green-chilli", "Green Chilli", "Spices & Herbs", ProduceUnit.KG),
+    DemoProductSpec("banana-yelakki", "Yelakki Banana", "Fruits", ProduceUnit.KG),
+    DemoProductSpec("mango-alphonso", "Alphonso Mango", "Fruits", ProduceUnit.CRATE),
+    DemoProductSpec(
+        "rice-sona-masoori",
+        "Sona Masoori Rice",
+        "Grains & Pulses",
+        ProduceUnit.QUINTAL,
+    ),
+    DemoProductSpec("tur-dal", "Tur Dal (Pigeon Pea)", "Grains & Pulses", ProduceUnit.KG),
+)
+
+
+def seed_demo_products(
+    db: Session,
+    *,
+    app_env: str | None = None,
+) -> list[str]:
+    """Seed canonical produce taxonomy items idempotently. Refuses to run in production."""
+    resolved_env = app_env if app_env is not None else get_settings().app_env
+    if resolved_env == "production":
+        raise RuntimeError("Refusing to seed demo products when APP_ENV=production.")
+
+    created_slugs: list[str] = []
+    for spec in DEMO_PRODUCTS:
+        existing = db.scalar(select(Product).where(Product.slug == spec.slug))
+        if existing is not None:
+            continue
+
+        db.add(
+            Product(
+                slug=spec.slug,
+                name=spec.name,
+                category=spec.category,
+                default_unit=spec.default_unit.value,
+                is_active=True,
+            )
+        )
+        created_slugs.append(spec.slug)
+
+    db.commit()
+    return created_slugs
+
+
 def main() -> None:
     with SessionLocal() as db:
-        created = seed_demo_users(db)
-    if created:
-        print(f"Seeded demo accounts: {', '.join(created)}")
+        created_users = seed_demo_users(db)
+        created_products = seed_demo_products(db)
+    if created_users:
+        print(f"Seeded demo accounts: {', '.join(created_users)}")
     else:
         print("Demo accounts already exist; nothing to do.")
+    if created_products:
+        print(f"Seeded demo products: {', '.join(created_products)}")
+    else:
+        print("Demo products already exist; nothing to do.")
 
 
 if __name__ == "__main__":

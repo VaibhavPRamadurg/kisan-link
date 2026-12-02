@@ -16,6 +16,7 @@ from app.core.errors import (
     validation_exception_handler,
 )
 from app.domains.auth.router import router as auth_router
+from app.domains.products.router import router as products_router
 from app.domains.users.router import router as users_router
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -27,8 +28,9 @@ app = FastAPI(
     version=__version__,
     summary="Kisan Link API.",
     description=(
-        "Phase 1 exposes service health and authentication foundations. Listings, prices, "
-        "crop identification, orders, logistics, and payments are not implemented yet. "
+        "Kisan Link API exposing service health, authentication/RBAC, user profiles/addresses, "
+        "and Phase 2 produce taxonomy foundations. Prices, crop identification, orders, "
+        "logistics, and payments are not implemented yet. "
         "Error responses use the envelope in docs/api-conventions.md. "
         "The health route returns its own status document on both 200 and 503."
     ),
@@ -36,6 +38,7 @@ app = FastAPI(
         {"name": "health", "description": "Process and database reachability. No authentication."},
         {"name": "auth", "description": "Registration, login, refresh, logout, and identity."},
         {"name": "users", "description": "Profiles, geo-ready addresses, and audited overrides."},
+        {"name": "products", "description": "Produce taxonomy and listing catalog."},
     ],
 )
 
@@ -55,3 +58,4 @@ app.add_exception_handler(Exception, unhandled_exception_handler)
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(users_router, prefix="/api/v1")
+app.include_router(products_router, prefix="/api/v1")
