@@ -15,17 +15,20 @@ function getNavItems(role: UserRole): NavItem[] {
     case 'farmer':
       return [
         { to: '/farmer', label: 'Farmer workspace' },
-        { to: '/', label: 'System status' },
+        { to: '/profile', label: 'Profile' },
+        { to: '/', label: 'Status' },
       ]
     case 'consumer':
       return [
         { to: '/consumer', label: 'Consumer workspace' },
-        { to: '/', label: 'System status' },
+        { to: '/profile', label: 'Profile' },
+        { to: '/', label: 'Status' },
       ]
     case 'admin':
       return [
         { to: '/admin', label: 'Admin operations' },
-        { to: '/', label: 'System status' },
+        { to: '/profile', label: 'Profile' },
+        { to: '/', label: 'Status' },
       ]
   }
 }
@@ -109,7 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="flex flex-1 flex-col gap-6 py-6">{children}</main>
 
       <footer className="border-t border-line pt-4 text-sm text-muted">
-        Phase 1.3 — Role-based access control &amp; protected workspaces.
+        Phase 1.4 — User profiles, geo-ready addresses &amp; audited overrides.
       </footer>
     </div>
   )

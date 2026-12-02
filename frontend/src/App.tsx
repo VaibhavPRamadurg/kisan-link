@@ -9,15 +9,16 @@ import { RegisterPage } from './features/auth/RegisterPage'
 import { getHomePathForRole } from './features/auth/roleHome'
 import { UnauthorizedPage } from './features/auth/UnauthorizedPage'
 import { useAuth } from './features/auth/useAuth'
+import { ProfilePage } from './features/users/ProfilePage'
 import { RoleWorkspacePage } from './features/workspaces/RoleWorkspacePage'
 
 const notBuilt = [
-  'User profiles & geo-ready address book (Phase 1.4)',
   'Produce listings (Phase 2)',
   'Market prices with provenance (Phase 3)',
   'Crop identification demo foundation (Phase 4)',
   'Orders & simulated payment (Phase 5)',
   'Shared delivery & maps (Phase 6)',
+  'Notifications & analytics (Phase 7)',
 ]
 
 function HomePage() {
@@ -124,6 +125,14 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['admin']}>
                   <RoleWorkspacePage role="admin" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
                 </ProtectedRoute>
               }
             />

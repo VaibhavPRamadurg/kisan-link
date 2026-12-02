@@ -16,6 +16,7 @@ from app.core.errors import (
     validation_exception_handler,
 )
 from app.domains.auth.router import router as auth_router
+from app.domains.users.router import router as users_router
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 
@@ -34,6 +35,7 @@ app = FastAPI(
     openapi_tags=[
         {"name": "health", "description": "Process and database reachability. No authentication."},
         {"name": "auth", "description": "Registration, login, refresh, logout, and identity."},
+        {"name": "users", "description": "Profiles, geo-ready addresses, and audited overrides."},
     ],
 )
 
@@ -52,3 +54,4 @@ app.add_exception_handler(Exception, unhandled_exception_handler)
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(users_router, prefix="/api/v1")
