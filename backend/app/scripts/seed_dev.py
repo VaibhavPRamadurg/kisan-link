@@ -5,7 +5,9 @@ Safety invariant: refuses to run when APP_ENV == "production".
 
 import os
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,6 +16,13 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.domains.auth.models import User, UserRole
+from app.domains.pricing.models import (
+    DEFAULT_STALE_AFTER_HOURS,
+    PriceObservation,
+    PriceSource,
+    PriceSourceKind,
+    PriceVerificationStatus,
+)
 from app.domains.products.models import ProduceUnit, Product
 from app.domains.users.models import Address, Profile
 
@@ -185,10 +194,215 @@ def seed_demo_products(
     return created_slugs
 
 
+@dataclass(frozen=True)
+class DemoPriceSourceSpec:
+    slug: str
+    name: str
+    source_kind: PriceSourceKind
+    description: str
+    default_stale_after_hours: int = DEFAULT_STALE_AFTER_HOURS
+
+
+@dataclass(frozen=True)
+class DemoPriceObservationSpec:
+    product_slug: str
+    source_slug: str
+    verification_status: PriceVerificationStatus
+    price_minor: int
+    unit: ProduceUnit
+    market_name: str
+    district: str
+    state: str
+    age_hours: int
+    stale_after_hours: int = DEFAULT_STALE_AFTER_HOURS
+    estimate_method: str | None = None
+    estimate_version: str | None = None
+    confidence_score: Decimal | None = None
+    input_summary: dict[str, Any] | None = None
+    notes: str | None = None
+
+
+DEMO_PRICE_SOURCES: tuple[DemoPriceSourceSpec, ...] = (
+    DemoPriceSourceSpec(
+        slug="demo-mandi-bulletin",
+        name="Demo APMC Mandi Bulletin (Sample Data)",
+        source_kind=PriceSourceKind.DEMO,
+        description=(
+            "Clearly labelled sample market prices for local development only. "
+            "Not a live or verified government market feed."
+        ),
+        default_stale_after_hours=48,
+    ),
+    DemoPriceSourceSpec(
+        slug="demo-local-estimator",
+        name="Demo 7-Day Median Estimator (Sample Data)",
+        source_kind=PriceSourceKind.ESTIMATED,
+        description=(
+            "Clearly labelled sample estimate source for local development. "
+            "Demonstrates estimate provenance without replacing verified prices."
+        ),
+        default_stale_after_hours=48,
+    ),
+)
+
+DEMO_PRICE_OBSERVATIONS: tuple[DemoPriceObservationSpec, ...] = (
+    DemoPriceObservationSpec(
+        product_slug="tomato",
+        source_slug="demo-mandi-bulletin",
+        verification_status=PriceVerificationStatus.DEMO,
+        price_minor=3800,
+        unit=ProduceUnit.KG,
+        market_name="Belagavi APMC Yard (Demo)",
+        district="Belagavi",
+        state="Karnataka",
+        age_hours=6,
+        notes="Sample fresh demo observation for local testing.",
+    ),
+    DemoPriceObservationSpec(
+        product_slug="tomato",
+        source_slug="demo-local-estimator",
+        verification_status=PriceVerificationStatus.ESTIMATED,
+        price_minor=4100,
+        unit=ProduceUnit.KG,
+        market_name="Belagavi APMC Yard (Demo)",
+        district="Belagavi",
+        state="Karnataka",
+        age_hours=4,
+        estimate_method="sample_7d_median",
+        estimate_version="demo-0.1",
+        confidence_score=Decimal("0.680"),
+        input_summary={"window_days": 7, "sample_count": 3, "demo_only": True},
+        notes="Sample estimated price with explicit provenance.",
+    ),
+    DemoPriceObservationSpec(
+        product_slug="onion-red",
+        source_slug="demo-mandi-bulletin",
+        verification_status=PriceVerificationStatus.DEMO,
+        price_minor=3200,
+        unit=ProduceUnit.KG,
+        market_name="Hubballi APMC Yard (Demo)",
+        district="Dharwad",
+        state="Karnataka",
+        age_hours=10,
+        notes="Sample fresh demo observation for local testing.",
+    ),
+    DemoPriceObservationSpec(
+        product_slug="potato",
+        source_slug="demo-mandi-bulletin",
+        verification_status=PriceVerificationStatus.DEMO,
+        price_minor=2900,
+        unit=ProduceUnit.KG,
+        market_name="Belagavi APMC Yard (Demo)",
+        district="Belagavi",
+        state="Karnataka",
+        age_hours=72,
+        stale_after_hours=48,
+        notes="Intentionally older than 48h to demonstrate honest Stale status.",
+    ),
+    DemoPriceObservationSpec(
+        product_slug="rice-sona-masoori",
+        source_slug="demo-mandi-bulletin",
+        verification_status=PriceVerificationStatus.DEMO,
+        price_minor=540000,
+        unit=ProduceUnit.QUINTAL,
+        market_name="Ballari APMC Yard (Demo)",
+        district="Ballari",
+        state="Karnataka",
+        age_hours=8,
+        notes="Sample quintal-priced demo observation to exercise unit normalization.",
+    ),
+)
+
+
+def seed_demo_prices(
+    db: Session,
+    *,
+    app_env: str | None = None,
+) -> tuple[list[str], int]:
+    """Seed clearly labelled demo/estimated price sources & observations idempotently.
+
+    Safety invariant: refuses to run in production and never seeds fake `verified` prices.
+    """
+    resolved_env = app_env if app_env is not None else get_settings().app_env
+    if resolved_env == "production":
+        raise RuntimeError("Refusing to seed demo prices when APP_ENV=production.")
+
+    admin = db.scalar(select(User).where(User.email == "admin.demo@kisanlink.local"))
+    created_source_slugs: list[str] = []
+    sources_by_slug: dict[str, PriceSource] = {}
+
+    for source_spec in DEMO_PRICE_SOURCES:
+        existing_source = db.scalar(select(PriceSource).where(PriceSource.slug == source_spec.slug))
+        if existing_source is not None:
+            sources_by_slug[source_spec.slug] = existing_source
+            continue
+
+        source = PriceSource(
+            slug=source_spec.slug,
+            name=source_spec.name,
+            source_kind=source_spec.source_kind.value,
+            description=source_spec.description,
+            default_stale_after_hours=source_spec.default_stale_after_hours,
+            is_active=True,
+            created_by_user_id=admin.id if admin is not None else None,
+        )
+        db.add(source)
+        db.flush()
+        sources_by_slug[source_spec.slug] = source
+        created_source_slugs.append(source_spec.slug)
+
+    now = datetime.now(UTC)
+    created_observations = 0
+
+    for obs_spec in DEMO_PRICE_OBSERVATIONS:
+        product = db.scalar(select(Product).where(Product.slug == obs_spec.product_slug))
+        obs_source = sources_by_slug.get(obs_spec.source_slug)
+        if product is None or obs_source is None:
+            continue
+
+        existing_obs = db.scalar(
+            select(PriceObservation).where(
+                PriceObservation.product_id == product.id,
+                PriceObservation.source_id == obs_source.id,
+                PriceObservation.market_name == obs_spec.market_name,
+                PriceObservation.verification_status == obs_spec.verification_status.value,
+            )
+        )
+        if existing_obs is not None:
+            continue
+
+        db.add(
+            PriceObservation(
+                product_id=product.id,
+                source_id=obs_source.id,
+                verification_status=obs_spec.verification_status.value,
+                price_minor=obs_spec.price_minor,
+                currency="INR",
+                unit=obs_spec.unit.value,
+                market_name=obs_spec.market_name,
+                district=obs_spec.district,
+                state=obs_spec.state,
+                observed_at=now - timedelta(hours=obs_spec.age_hours),
+                stale_after_hours=obs_spec.stale_after_hours,
+                estimate_method=obs_spec.estimate_method,
+                estimate_version=obs_spec.estimate_version,
+                confidence_score=obs_spec.confidence_score,
+                input_summary=obs_spec.input_summary,
+                notes=obs_spec.notes,
+                recorded_by_user_id=admin.id if admin is not None else None,
+            )
+        )
+        created_observations += 1
+
+    db.commit()
+    return created_source_slugs, created_observations
+
+
 def main() -> None:
     with SessionLocal() as db:
         created_users = seed_demo_users(db)
         created_products = seed_demo_products(db)
+        created_sources, created_observations = seed_demo_prices(db)
     if created_users:
         print(f"Seeded demo accounts: {', '.join(created_users)}")
     else:
@@ -197,6 +411,13 @@ def main() -> None:
         print(f"Seeded demo products: {', '.join(created_products)}")
     else:
         print("Demo products already exist; nothing to do.")
+    if created_sources or created_observations:
+        print(
+            f"Seeded demo price sources ({len(created_sources)}) and "
+            f"observations ({created_observations})."
+        )
+    else:
+        print("Demo price sources and observations already exist; nothing to do.")
 
 
 if __name__ == "__main__":

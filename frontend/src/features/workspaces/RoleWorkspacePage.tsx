@@ -3,6 +3,7 @@ import { useAuth } from '../auth/useAuth'
 import { AdminModerationSection } from '../listings/AdminModerationSection'
 import { ConsumerCatalogSection } from '../listings/ConsumerCatalogSection'
 import { FarmerListingsSection } from '../listings/FarmerListingsSection'
+import { AdminPricingSection } from '../pricing/AdminPricingSection'
 
 interface WorkspaceConfig {
   heading: string
@@ -70,7 +71,12 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
 
       {role === 'farmer' ? <FarmerListingsSection /> : null}
       {role === 'consumer' ? <ConsumerCatalogSection /> : null}
-      {role === 'admin' ? <AdminModerationSection /> : null}
+      {role === 'admin' ? (
+        <>
+          <AdminModerationSection />
+          <AdminPricingSection />
+        </>
+      ) : null}
 
       <section aria-labelledby="upcoming-heading" className="rounded-lg border border-line bg-card p-6">
         <h3 id="upcoming-heading" className="text-lg font-semibold">
