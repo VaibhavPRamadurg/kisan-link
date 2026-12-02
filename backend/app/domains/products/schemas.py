@@ -1,10 +1,15 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.domains.products.models import ProduceUnit
+from app.domains.products.models import (
+    ListingAvailabilityStatus,
+    ListingModerationStatus,
+    ProduceUnit,
+)
 
 
 class MoneySchema(BaseModel):
@@ -46,3 +51,73 @@ class ProductListResponse(BaseModel):
     """List envelope for active produce taxonomy entries."""
 
     items: list[ProductResponse]
+
+
+class FarmerListingCreateRequest(BaseModel):
+    """Payload for a farmer creating a new produce listing + initial stock."""
+
+    product_id: UUID
+    title: str = Field(min_length=3, max_length=160)
+    description: str | None = Field(default=None, max_length=2000)
+    price_minor: int = Field(gt=0, description="Price in integer minor units (e.g. paise for INR).")
+    currency: str = Field(default="INR", min_length=3, max_length=3, pattern=r"^[A-Z]{3}$")
+    unit: ProduceUnit
+    available_quantity: Decimal = Field(ge=Decimal("0"), max_digits=12, decimal_places=3)
+    quality_grade: str | None = Field(default=None, max_length=48)
+    harvest_date: date | None = None
+    location_label: str = Field(
+        min_length=2,
+        max_length=160,
+        description="Coarse city/district/state label only. Never exact farm coordinates.",
+    )
+    availability_status: Literal["draft", "available"] = "available"
+
+
+class FarmerListingUpdateRequest(BaseModel):
+    """Partial update payload for a farmer's own listing."""
+
+    title: str | None = Field(default=None, min_length=3, max_length=160)
+    description: str | None = Field(default=None, max_length=2000)
+    price_minor: int | None = Field(default=None, gt=0)
+    unit: ProduceUnit | None = None
+    available_quantity: Decimal | None = Field(
+        default=None, ge=Decimal("0"), max_digits=12, decimal_places=3
+    )
+    quality_grade: str | None = Field(default=None, max_length=48)
+    harvest_date: date | None = None
+    location_label: str | None = Field(default=None, min_length=2, max_length=160)
+    availability_status: ListingAvailabilityStatus | None = None
+
+
+class FarmerListingResponse(BaseModel):
+    """Full owner view of a farmer's listing, including inventory and moderation status."""
+
+    id: UUID
+    farmer_id: UUID
+    product_id: UUID
+    product_slug: str
+    product_name: str
+    product_category: str
+    title: str
+    description: str | None
+    price_minor: int
+    currency: str
+    unit: ProduceUnit
+    available_quantity: Decimal
+    reserved_quantity: Decimal
+    quality_grade: str | None
+    harvest_date: date | None
+    availability_status: ListingAvailabilityStatus
+    moderation_status: ListingModerationStatus
+    moderation_reason: str | None
+    location_label: str
+    media_keys: list[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+class FarmerListingListResponse(BaseModel):
+    """Cursor-paginated list of a farmer's own listings."""
+
+    items: list[FarmerListingResponse]
+    next_cursor: str | None

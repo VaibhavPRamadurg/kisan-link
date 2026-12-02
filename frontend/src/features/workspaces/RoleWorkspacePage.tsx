@@ -1,5 +1,6 @@
 import type { UserRole } from '../auth/types'
 import { useAuth } from '../auth/useAuth'
+import { FarmerListingsSection } from '../listings/FarmerListingsSection'
 
 interface WorkspaceConfig {
   heading: string
@@ -65,6 +66,8 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
         ) : null}
       </section>
 
+      {role === 'farmer' ? <FarmerListingsSection /> : null}
+
       <section aria-labelledby="upcoming-heading" className="rounded-lg border border-line bg-card p-6">
         <h3 id="upcoming-heading" className="text-lg font-semibold">
           Upcoming modules for this role
@@ -77,7 +80,8 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted">
-          No listings, market prices, crop diagnoses, delivery batches, or payments are active yet.
+          Market prices, crop identification, orders, delivery batches, and payments are not active
+          yet.
         </p>
       </section>
     </div>
