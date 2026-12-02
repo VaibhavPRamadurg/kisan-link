@@ -43,6 +43,8 @@ export interface PriceObservation {
   price_minor: number
   currency: string
   unit: ProduceUnit
+  display_price_minor: number | null
+  display_unit: ProduceUnit | null
   market_name: string
   district: string
   state: string
@@ -54,6 +56,24 @@ export interface PriceObservation {
   input_summary: Record<string, unknown> | null
   notes: string | null
   created_at: string
+}
+
+export interface PriceObservationListResponse {
+  items: PriceObservation[]
+  next_cursor: string | null
+}
+
+export interface ProductPriceSummary {
+  product_id: string
+  product_slug: string
+  product_name: string
+  default_unit: ProduceUnit
+  overall_status: PriceFreshnessStatus
+  availability_note: string
+  latest_verified: PriceObservation | null
+  latest_estimate: PriceObservation | null
+  latest_unverified_or_demo: PriceObservation | null
+  total_observations: number
 }
 
 export interface PriceObservationCreatePayload {

@@ -1,6 +1,7 @@
-"""API routes for Price Intelligence (Phase 3.2: Admin ingestion)."""
+"""API routes for Price Intelligence (Admin ingestion + Farmer/Consumer read views)."""
 
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
@@ -8,20 +9,86 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.domains.auth.dependencies import require_roles
 from app.domains.auth.models import User, UserRole
+from app.domains.pricing.models import PriceVerificationStatus
 from app.domains.pricing.schemas import (
     PriceObservationCreateRequest,
+    PriceObservationListResponse,
     PriceObservationResponse,
     PriceSourceCreateRequest,
     PriceSourceListResponse,
     PriceSourceResponse,
+    ProductPriceSummaryResponse,
 )
 from app.domains.pricing.service import (
     create_price_observation,
     create_price_source,
+    get_product_price_summary,
+    list_price_observations,
     list_price_sources,
 )
+from app.domains.products.models import ProduceUnit
 
 router = APIRouter(tags=["pricing"])
+
+
+@router.get(
+    "/prices",
+    response_model=PriceObservationListResponse,
+    summary="List market price observations with provenance",
+    description=(
+        "Cursor-paginated list of market price observations and clearly labelled estimates/demo "
+        "entries. Supports filtering by produce item, location, and verification status, plus "
+        "optional exact weight-unit normalization via `display_unit`."
+    ),
+)
+def get_price_observations(
+    db: Annotated[Session, Depends(get_db)],
+    product_id: Annotated[UUID | None, Query()] = None,
+    market_name: Annotated[str | None, Query(max_length=160)] = None,
+    district: Annotated[str | None, Query(max_length=120)] = None,
+    state: Annotated[str | None, Query(max_length=120)] = None,
+    verification_status: Annotated[PriceVerificationStatus | None, Query()] = None,
+    display_unit: Annotated[ProduceUnit | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    cursor: Annotated[str | None, Query()] = None,
+) -> PriceObservationListResponse:
+    return list_price_observations(
+        db,
+        product_id=product_id,
+        market_name=market_name,
+        district=district,
+        state=state,
+        verification_status=verification_status,
+        display_unit=display_unit,
+        limit=limit,
+        cursor=cursor,
+    )
+
+
+@router.get(
+    "/prices/products/{product_id}/summary",
+    response_model=ProductPriceSummaryResponse,
+    summary="Get provenance-separated price summary for a produce item",
+    description=(
+        "Returns the latest verified observation, latest estimate (never overwriting verified "
+        "data), and latest unverified/demo observation, or an honest `unavailable` state when "
+        "no observations exist."
+    ),
+)
+def get_product_price_summary_route(
+    product_id: UUID,
+    db: Annotated[Session, Depends(get_db)],
+    district: Annotated[str | None, Query(max_length=120)] = None,
+    state: Annotated[str | None, Query(max_length=120)] = None,
+    display_unit: Annotated[ProduceUnit | None, Query()] = None,
+) -> ProductPriceSummaryResponse:
+    return get_product_price_summary(
+        db,
+        product_id=product_id,
+        district=district,
+        state=state,
+        display_unit=display_unit,
+    )
 
 
 @router.post(

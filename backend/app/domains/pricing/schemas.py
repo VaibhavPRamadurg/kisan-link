@@ -153,6 +153,8 @@ class PriceObservationResponse(BaseModel):
     price_minor: int
     currency: str
     unit: ProduceUnit
+    display_price_minor: int | None = None
+    display_unit: ProduceUnit | None = None
     market_name: str
     district: str
     state: str
@@ -164,3 +166,21 @@ class PriceObservationResponse(BaseModel):
     input_summary: dict[str, Any] | None
     notes: str | None
     created_at: datetime
+
+
+class PriceObservationListResponse(BaseModel):
+    items: list[PriceObservationResponse]
+    next_cursor: str | None
+
+
+class ProductPriceSummaryResponse(BaseModel):
+    product_id: UUID
+    product_slug: str
+    product_name: str
+    default_unit: ProduceUnit
+    overall_status: PriceFreshnessStatus
+    availability_note: str
+    latest_verified: PriceObservationResponse | None
+    latest_estimate: PriceObservationResponse | None
+    latest_unverified_or_demo: PriceObservationResponse | None
+    total_observations: int

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { ListingPriceContext } from '../pricing/ListingPriceContext'
 import { getPublicListing } from './api'
 import { formatMoneyMinor } from './format'
 import type { PublicListing } from './types'
@@ -136,6 +137,12 @@ export function ListingDetailPage() {
           <p className="mt-1 text-sm text-muted whitespace-pre-line">{listing.description}</p>
         </div>
       ) : null}
+
+      <ListingPriceContext
+        productId={listing.product_id}
+        productName={listing.product_name}
+        listingUnit={listing.unit}
+      />
 
       <div
         role="note"

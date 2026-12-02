@@ -4,6 +4,7 @@ import { AdminModerationSection } from '../listings/AdminModerationSection'
 import { ConsumerCatalogSection } from '../listings/ConsumerCatalogSection'
 import { FarmerListingsSection } from '../listings/FarmerListingsSection'
 import { AdminPricingSection } from '../pricing/AdminPricingSection'
+import { MarketPricesSection } from '../pricing/MarketPricesSection'
 
 interface WorkspaceConfig {
   heading: string
@@ -69,8 +70,18 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
         ) : null}
       </section>
 
-      {role === 'farmer' ? <FarmerListingsSection /> : null}
-      {role === 'consumer' ? <ConsumerCatalogSection /> : null}
+      {role === 'farmer' ? (
+        <>
+          <FarmerListingsSection />
+          <MarketPricesSection />
+        </>
+      ) : null}
+      {role === 'consumer' ? (
+        <>
+          <ConsumerCatalogSection />
+          <MarketPricesSection />
+        </>
+      ) : null}
       {role === 'admin' ? (
         <>
           <AdminModerationSection />
@@ -90,8 +101,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted">
-          Market prices, crop identification, orders, delivery batches, and payments are not active
-          yet.
+          Crop identification, orders, delivery batches, and payments are not active yet.
         </p>
       </section>
     </div>
