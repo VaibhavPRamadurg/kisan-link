@@ -1,0 +1,20 @@
+# Local development database only. Do not use these credentials outside this machine.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: kisan
+      POSTGRES_PASSWORD: kisan
+      POSTGRES_DB: kisan_link
+    ports:
+      - "5432:5432"
+    volumes:
+      - kisan_link_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kisan -d kisan_link"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  kisan_link_pg:

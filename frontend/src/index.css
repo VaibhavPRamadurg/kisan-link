@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Avenir Next', 'Segoe UI', sans-serif;
+  --color-paper: #f3efe6;
+  --color-ink: #1c1915;
+  --color-muted: #5c564c;
+  --color-field: #1b5e3b;
+  --color-field-dark: #13462c;
+  --color-clay: #8a4b32;
+  --color-line: #e0d5c4;
+  --color-card: #fffdf8;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-field);
+  outline-offset: 3px;
+}

@@ -1,0 +1,51 @@
+import logging
+
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app import __version__
+from app.api.health import router as health_router
+from app.core.config import get_settings
+from app.core.errors import (
+    AppError,
+    app_error_handler,
+    http_exception_handler,
+    unhandled_exception_handler,
+    validation_exception_handler,
+)
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+
+settings = get_settings()
+
+app = FastAPI(
+    title=settings.app_name,
+    version=__version__,
+    summary="Foundation API for Kisan Link.",
+    description=(
+        "Phase 0 exposes service health only. Identity, listings, prices, crop identification, "
+        "orders, logistics, and payments are not implemented. "
+        "Error responses use the envelope in docs/api-conventions.md. "
+        "The health route returns its own status document on both 200 and 503."
+    ),
+    openapi_tags=[
+        {"name": "health", "description": "Process and database reachability. No authentication."}
+    ],
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+app.add_exception_handler(AppError, app_error_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+app.add_exception_handler(Exception, unhandled_exception_handler)
+
+app.include_router(health_router, prefix="/api/v1")
