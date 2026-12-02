@@ -111,3 +111,14 @@ export interface PublicListingListResponse {
   items: PublicListing[]
   next_cursor: string | null
 }
+
+export type AdminModerationAction = 'approve' | 'reject' | 'pause_by_admin'
+
+export interface AdminListing extends FarmerListing {
+  farmer_display_name: string
+}
+
+export interface AdminListingListResponse {
+  items: AdminListing[]
+  next_cursor: string | null
+}

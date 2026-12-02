@@ -13,6 +13,9 @@ from app.domains.products.models import (
     ProduceUnit,
 )
 from app.domains.products.schemas import (
+    AdminListingListResponse,
+    AdminListingModerationRequest,
+    AdminListingResponse,
     FarmerListingCreateRequest,
     FarmerListingListResponse,
     FarmerListingResponse,
@@ -27,8 +30,10 @@ from app.domains.products.service import (
     get_farmer_listing,
     get_public_listing,
     list_active_products,
+    list_admin_listings,
     list_farmer_listings,
     list_public_listings,
+    moderate_listing,
     pause_farmer_listing,
     resume_farmer_listing,
     update_farmer_listing,
@@ -37,6 +42,7 @@ from app.domains.products.service import (
 router = APIRouter(tags=["products"])
 
 _require_farmer = require_roles(UserRole.FARMER)
+_require_admin = require_roles(UserRole.ADMIN)
 
 
 @router.get(
@@ -210,3 +216,49 @@ def get_public_listing_detail(
     db: Annotated[Session, Depends(get_db)],
 ) -> PublicListingResponse:
     return get_public_listing(db, listing_id=listing_id)
+
+
+@router.get(
+    "/admin/listings",
+    response_model=AdminListingListResponse,
+    summary="List produce listings for admin moderation",
+    description="Admin-only cursor-paginated moderation queue filterable by moderation status.",
+)
+def get_admin_listings(
+    _admin_user: Annotated[User, Depends(_require_admin)],
+    db: Annotated[Session, Depends(get_db)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    cursor: Annotated[str | None, Query()] = None,
+    moderation_status: Annotated[ListingModerationStatus | None, Query()] = None,
+    availability_status: Annotated[ListingAvailabilityStatus | None, Query()] = None,
+) -> AdminListingListResponse:
+    return list_admin_listings(
+        db,
+        limit=limit,
+        cursor=cursor,
+        moderation_status=moderation_status,
+        availability_status=availability_status,
+    )
+
+
+@router.post(
+    "/admin/listings/{listing_id}/moderate",
+    response_model=AdminListingResponse,
+    summary="Approve, reject, or pause a produce listing",
+    description=(
+        "Admin-only audited moderation transition. Requires a non-empty reason for reject "
+        "and pause_by_admin actions."
+    ),
+)
+def post_moderate_listing(
+    listing_id: UUID,
+    payload: AdminListingModerationRequest,
+    admin_user: Annotated[User, Depends(_require_admin)],
+    db: Annotated[Session, Depends(get_db)],
+) -> AdminListingResponse:
+    return moderate_listing(
+        db,
+        admin_id=admin_user.id,
+        listing_id=listing_id,
+        payload=payload,
+    )

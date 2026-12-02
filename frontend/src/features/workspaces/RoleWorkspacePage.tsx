@@ -1,5 +1,6 @@
 import type { UserRole } from '../auth/types'
 import { useAuth } from '../auth/useAuth'
+import { AdminModerationSection } from '../listings/AdminModerationSection'
 import { ConsumerCatalogSection } from '../listings/ConsumerCatalogSection'
 import { FarmerListingsSection } from '../listings/FarmerListingsSection'
 
@@ -69,6 +70,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
 
       {role === 'farmer' ? <FarmerListingsSection /> : null}
       {role === 'consumer' ? <ConsumerCatalogSection /> : null}
+      {role === 'admin' ? <AdminModerationSection /> : null}
 
       <section aria-labelledby="upcoming-heading" className="rounded-lg border border-line bg-card p-6">
         <h3 id="upcoming-heading" className="text-lg font-semibold">

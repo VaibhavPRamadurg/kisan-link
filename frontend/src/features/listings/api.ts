@@ -1,5 +1,8 @@
 import { requestJson } from '../../api/client'
 import type {
+  AdminListing,
+  AdminListingListResponse,
+  AdminModerationAction,
   FarmerListing,
   FarmerListingCreateInput,
   FarmerListingListResponse,
@@ -110,4 +113,38 @@ export function listPublicListings(
 
 export function getPublicListing(listingId: string): Promise<PublicListing> {
   return requestJson<PublicListing>(`/api/v1/listings/${listingId}`)
+}
+
+export interface ListAdminListingsParams {
+  limit?: number
+  cursor?: string | null
+  moderation_status?: ListingModerationStatus
+  availability_status?: ListingAvailabilityStatus
+}
+
+export function listAdminListings(
+  params: ListAdminListingsParams = {},
+): Promise<AdminListingListResponse> {
+  const qs = new URLSearchParams()
+  if (params.limit !== undefined) qs.set('limit', String(params.limit))
+  if (params.cursor) qs.set('cursor', params.cursor)
+  if (params.moderation_status) qs.set('moderation_status', params.moderation_status)
+  if (params.availability_status) qs.set('availability_status', params.availability_status)
+  const suffix = qs.toString()
+  return requestJson<AdminListingListResponse>(
+    `/api/v1/admin/listings${suffix ? `?${suffix}` : ''}`,
+    { auth: true },
+  )
+}
+
+export function moderateAdminListing(
+  listingId: string,
+  action: AdminModerationAction,
+  reason?: string,
+): Promise<AdminListing> {
+  return requestJson<AdminListing>(`/api/v1/admin/listings/${listingId}/moderate`, {
+    method: 'POST',
+    body: { action, reason: reason || null },
+    auth: true,
+  })
 }

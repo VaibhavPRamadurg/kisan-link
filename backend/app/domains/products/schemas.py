@@ -154,3 +154,26 @@ class PublicListingListResponse(BaseModel):
 
     items: list[PublicListingResponse]
     next_cursor: str | None
+
+
+AdminModerationAction = Literal["approve", "reject", "pause_by_admin"]
+
+
+class AdminListingModerationRequest(BaseModel):
+    """Admin moderation decision payload. Reason is required for reject and pause_by_admin."""
+
+    action: AdminModerationAction
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class AdminListingResponse(FarmerListingResponse):
+    """Admin moderation view of a listing, adding farmer display name."""
+
+    farmer_display_name: str
+
+
+class AdminListingListResponse(BaseModel):
+    """Cursor-paginated admin moderation queue."""
+
+    items: list[AdminListingResponse]
+    next_cursor: str | None

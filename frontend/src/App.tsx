@@ -14,7 +14,6 @@ import { ProfilePage } from './features/users/ProfilePage'
 import { RoleWorkspacePage } from './features/workspaces/RoleWorkspacePage'
 
 const notBuilt = [
-  'Produce listings (Phase 2)',
   'Market prices with provenance (Phase 3)',
   'Crop identification demo foundation (Phase 4)',
   'Orders & simulated payment (Phase 5)',

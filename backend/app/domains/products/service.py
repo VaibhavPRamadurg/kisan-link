@@ -24,6 +24,9 @@ from app.domains.products.models import (
     Product,
 )
 from app.domains.products.schemas import (
+    AdminListingListResponse,
+    AdminListingModerationRequest,
+    AdminListingResponse,
     FarmerListingCreateRequest,
     FarmerListingListResponse,
     FarmerListingResponse,
@@ -548,3 +551,149 @@ def get_public_listing(
             status_code=404,
         )
     return _to_public_listing_response(row[0], row[1], row[2], row[3])
+
+
+def _farmer_display_name(profile: Profile | None) -> str:
+    if profile is not None:
+        if profile.farm_name and profile.farm_name.strip():
+            return profile.farm_name.strip()
+        if profile.full_name and profile.full_name.strip():
+            return profile.full_name.strip()
+    return "Local Farmer"
+
+
+def _to_admin_listing_response(
+    listing: Listing,
+    product: Product,
+    inventory: ListingInventory,
+    profile: Profile | None,
+) -> AdminListingResponse:
+    base = _to_farmer_listing_response(listing, product, inventory)
+    return AdminListingResponse(
+        **base.model_dump(),
+        farmer_display_name=_farmer_display_name(profile),
+    )
+
+
+def list_admin_listings(
+    db: Session,
+    *,
+    limit: int = 20,
+    cursor: str | None = None,
+    moderation_status: ListingModerationStatus | None = None,
+    availability_status: ListingAvailabilityStatus | None = None,
+) -> AdminListingListResponse:
+    """Return cursor-paginated listings for the admin moderation queue."""
+    stmt = (
+        select(Listing, Product, ListingInventory, Profile)
+        .join(Product, Product.id == Listing.product_id)
+        .join(ListingInventory, ListingInventory.listing_id == Listing.id)
+        .outerjoin(Profile, Profile.user_id == Listing.farmer_id)
+    )
+
+    if moderation_status is not None:
+        stmt = stmt.where(Listing.moderation_status == moderation_status.value)
+    if availability_status is not None:
+        stmt = stmt.where(Listing.availability_status == availability_status.value)
+
+    if cursor is not None:
+        cursor_created_at, cursor_id = decode_timestamp_cursor(cursor)
+        stmt = stmt.where(
+            or_(
+                Listing.created_at < cursor_created_at,
+                and_(Listing.created_at == cursor_created_at, Listing.id < cursor_id),
+            )
+        )
+
+    rows = db.execute(
+        stmt.order_by(Listing.created_at.desc(), Listing.id.desc()).limit(limit + 1)
+    ).all()
+    has_more = len(rows) > limit
+    page_rows = rows[:limit]
+    items = [_to_admin_listing_response(r[0], r[1], r[2], r[3]) for r in page_rows]
+
+    next_cursor: str | None = None
+    if has_more and page_rows:
+        last_listing = page_rows[-1][0]
+        next_cursor = encode_timestamp_cursor(
+            created_at=last_listing.created_at,
+            item_id=last_listing.id,
+        )
+
+    return AdminListingListResponse(items=items, next_cursor=next_cursor)
+
+
+_MODERATION_ACTION_TO_STATUS: dict[str, ListingModerationStatus] = {
+    "approve": ListingModerationStatus.APPROVED,
+    "reject": ListingModerationStatus.REJECTED,
+    "pause_by_admin": ListingModerationStatus.PAUSED_BY_ADMIN,
+}
+
+
+def moderate_listing(
+    db: Session,
+    *,
+    admin_id: UUID,
+    listing_id: UUID,
+    payload: AdminListingModerationRequest,
+) -> AdminListingResponse:
+    """Apply an audited admin moderation decision to a listing."""
+    row = db.execute(
+        select(Listing, Product, ListingInventory, Profile)
+        .join(Product, Product.id == Listing.product_id)
+        .join(ListingInventory, ListingInventory.listing_id == Listing.id)
+        .outerjoin(Profile, Profile.user_id == Listing.farmer_id)
+        .where(Listing.id == listing_id)
+    ).first()
+    if row is None:
+        raise AppError(
+            code="not_found",
+            message="Listing not found.",
+            status_code=404,
+        )
+
+    listing, product, inventory, profile = row[0], row[1], row[2], row[3]
+
+    if listing.availability_status == ListingAvailabilityStatus.ARCHIVED.value:
+        raise AppError(
+            code="conflict",
+            message="Archived listings cannot be moderated.",
+            status_code=409,
+        )
+
+    cleaned_reason = payload.reason.strip() if payload.reason else None
+    if payload.action in ("reject", "pause_by_admin") and not cleaned_reason:
+        raise AppError(
+            code="validation_error",
+            message=f"A non-empty reason is required to {payload.action} a listing.",
+            status_code=422,
+        )
+
+    target_status = _MODERATION_ACTION_TO_STATUS[payload.action].value
+    previous_status = listing.moderation_status
+    if previous_status == target_status:
+        raise AppError(
+            code="conflict",
+            message=f"Listing is already in '{target_status}' moderation status.",
+            status_code=409,
+        )
+
+    listing.moderation_status = target_status
+    listing.moderation_reason = cleaned_reason if payload.action != "approve" else None
+    listing.updated_at = datetime.now(UTC)
+
+    record_audit_event(
+        db,
+        actor_id=admin_id,
+        action=f"listing.moderate.{payload.action}",
+        target_type="listing",
+        target_id=listing.id,
+        payload={
+            "from_status": previous_status,
+            "to_status": target_status,
+            "reason": cleaned_reason,
+        },
+    )
+    db.commit()
+    db.refresh(listing)
+    return _to_admin_listing_response(listing, product, inventory, profile)
