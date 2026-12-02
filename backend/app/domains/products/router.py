@@ -7,7 +7,11 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.domains.auth.dependencies import require_roles
 from app.domains.auth.models import User, UserRole
-from app.domains.products.models import ListingAvailabilityStatus, ListingModerationStatus
+from app.domains.products.models import (
+    ListingAvailabilityStatus,
+    ListingModerationStatus,
+    ProduceUnit,
+)
 from app.domains.products.schemas import (
     FarmerListingCreateRequest,
     FarmerListingListResponse,
@@ -15,12 +19,16 @@ from app.domains.products.schemas import (
     FarmerListingUpdateRequest,
     ProductListResponse,
     ProductResponse,
+    PublicListingListResponse,
+    PublicListingResponse,
 )
 from app.domains.products.service import (
     create_farmer_listing,
     get_farmer_listing,
+    get_public_listing,
     list_active_products,
     list_farmer_listings,
+    list_public_listings,
     pause_farmer_listing,
     resume_farmer_listing,
     update_farmer_listing,
@@ -154,3 +162,51 @@ def post_resume_farmer_listing(
     db: Annotated[Session, Depends(get_db)],
 ) -> FarmerListingResponse:
     return resume_farmer_listing(db, farmer_id=current_user.id, listing_id=listing_id)
+
+
+@router.get(
+    "/listings",
+    response_model=PublicListingListResponse,
+    summary="Browse eligible produce listings",
+    description=(
+        "Cursor-paginated consumer catalog returning only approved, available listings with "
+        "positive stock. Never exposes private farmer contact details or exact farm coordinates."
+    ),
+)
+def get_public_listings(
+    db: Annotated[Session, Depends(get_db)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    cursor: Annotated[str | None, Query()] = None,
+    product_id: Annotated[UUID | None, Query()] = None,
+    category: Annotated[str | None, Query(max_length=64)] = None,
+    unit: Annotated[ProduceUnit | None, Query()] = None,
+    min_price_minor: Annotated[int | None, Query(ge=1)] = None,
+    max_price_minor: Annotated[int | None, Query(ge=1)] = None,
+    q: Annotated[str | None, Query(max_length=120)] = None,
+    sort: Annotated[str, Query()] = "-created_at",
+) -> PublicListingListResponse:
+    return list_public_listings(
+        db,
+        limit=limit,
+        cursor=cursor,
+        product_id=product_id,
+        category=category,
+        unit=unit,
+        min_price_minor=min_price_minor,
+        max_price_minor=max_price_minor,
+        q=q,
+        sort=sort,
+    )
+
+
+@router.get(
+    "/listings/{listing_id}",
+    response_model=PublicListingResponse,
+    summary="Get a consumer-safe produce listing detail",
+    description="Returns 404 if the listing does not exist or is not approved/available/in-stock.",
+)
+def get_public_listing_detail(
+    listing_id: UUID,
+    db: Annotated[Session, Depends(get_db)],
+) -> PublicListingResponse:
+    return get_public_listing(db, listing_id=listing_id)

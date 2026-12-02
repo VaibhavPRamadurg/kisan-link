@@ -1,0 +1,152 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+
+import { ApiError } from '../../api/client'
+import { getPublicListing } from './api'
+import { formatMoneyMinor } from './format'
+import type { PublicListing } from './types'
+
+export function ListingDetailPage() {
+  const { listingId } = useParams<{ listingId: string }>()
+  const [listing, setListing] = useState<PublicListing | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [notFound, setNotFound] = useState(false)
+
+  useEffect(() => {
+    if (!listingId) {
+      return
+    }
+    let active = true
+    void getPublicListing(listingId)
+      .then((res) => {
+        if (!active) return
+        setListing(res)
+        setNotFound(false)
+        setError(null)
+      })
+      .catch((err: unknown) => {
+        if (!active) return
+        if (err instanceof ApiError && err.status === 404) {
+          setNotFound(true)
+        } else {
+          setError(err instanceof ApiError ? err.message : 'Unable to load listing details.')
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [listingId])
+
+  if (!listingId || notFound) {
+    return (
+      <section className="rounded-lg border border-line bg-card p-6">
+        <h2 className="text-xl font-semibold text-ink">Listing unavailable</h2>
+        <p className="mt-2 text-sm text-muted">
+          This produce listing does not exist, has been paused, is out of stock, or is awaiting
+          admin review.
+        </p>
+        <Link
+          to="/consumer"
+          className="mt-4 inline-block rounded-md border border-line bg-paper px-3.5 py-2 text-sm font-medium text-ink hover:bg-line/40"
+        >
+          Back to produce catalog
+        </Link>
+      </section>
+    )
+  }
+
+  if (loading) {
+    return (
+      <section className="rounded-lg border border-line bg-card p-6">
+        <p className="text-sm text-muted">Loading produce listing...</p>
+      </section>
+    )
+  }
+
+  if (error || !listing) {
+    return (
+      <section className="rounded-lg border border-line bg-card p-6">
+        <p role="alert" className="text-sm text-red-900">
+          {error ?? 'Unable to load listing.'}
+        </p>
+        <Link
+          to="/consumer"
+          className="mt-4 inline-block rounded-md border border-line bg-paper px-3.5 py-2 text-sm font-medium text-ink hover:bg-line/40"
+        >
+          Back to produce catalog
+        </Link>
+      </section>
+    )
+  }
+
+  return (
+    <article className="rounded-lg border border-line bg-card p-6">
+      <Link to="/consumer" className="text-sm font-medium text-field hover:underline">
+        ← Back to produce catalog
+      </Link>
+
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-field uppercase">
+            {listing.product_category} · {listing.product_name}
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{listing.title}</h2>
+          <p className="mt-1 text-sm text-muted">
+            Seller: <span className="font-medium text-ink">{listing.farmer_display_name}</span> ·
+            Area: <span className="font-medium text-ink">{listing.location_label}</span>
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-line bg-paper px-4 py-3 text-right">
+          <p className="text-2xl font-bold text-field-dark">
+            {formatMoneyMinor(listing.price_minor, listing.currency)}
+          </p>
+          <p className="text-xs text-muted">per {listing.unit}</p>
+        </div>
+      </div>
+
+      <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-md bg-paper p-3">
+          <dt className="text-xs font-medium text-muted">Available stock</dt>
+          <dd className="mt-1 text-sm font-semibold text-ink">
+            {listing.available_quantity} {listing.unit}
+          </dd>
+        </div>
+        <div className="rounded-md bg-paper p-3">
+          <dt className="text-xs font-medium text-muted">Quality grade</dt>
+          <dd className="mt-1 text-sm font-semibold text-ink">
+            {listing.quality_grade ?? 'Not specified'}
+          </dd>
+        </div>
+        <div className="rounded-md bg-paper p-3">
+          <dt className="text-xs font-medium text-muted">Harvest date</dt>
+          <dd className="mt-1 text-sm font-semibold text-ink">
+            {listing.harvest_date ?? 'Not specified'}
+          </dd>
+        </div>
+      </dl>
+
+      {listing.description ? (
+        <div className="mt-6">
+          <h3 className="text-sm font-semibold text-ink">Farmer notes</h3>
+          <p className="mt-1 text-sm text-muted whitespace-pre-line">{listing.description}</p>
+        </div>
+      ) : null}
+
+      <div
+        role="note"
+        className="mt-6 rounded-md border border-line bg-paper p-4 text-sm text-muted"
+      >
+        <p className="font-medium text-ink">Read-only catalog preview</p>
+        <p className="mt-1">
+          Cart, checkout, and clearly labelled simulated payments will be introduced in Phase 5.
+          Private farmer contact details and exact farm coordinates are never shown publicly.
+        </p>
+      </div>
+    </article>
+  )
+}

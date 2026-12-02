@@ -9,7 +9,12 @@ from sqlalchemy.orm import Session
 
 from app.core.audit import record_audit_event
 from app.core.errors import AppError
-from app.core.pagination import decode_timestamp_cursor, encode_timestamp_cursor
+from app.core.pagination import (
+    decode_sort_cursor,
+    decode_timestamp_cursor,
+    encode_sort_cursor,
+    encode_timestamp_cursor,
+)
 from app.domains.products.models import (
     Listing,
     ListingAvailabilityStatus,
@@ -23,7 +28,12 @@ from app.domains.products.schemas import (
     FarmerListingListResponse,
     FarmerListingResponse,
     FarmerListingUpdateRequest,
+    PublicListingListResponse,
+    PublicListingResponse,
 )
+from app.domains.users.models import Profile
+
+ALLOWED_PUBLIC_SORTS = frozenset({"-created_at", "created_at", "price_minor", "-price_minor"})
 
 
 def list_active_products(
@@ -348,3 +358,193 @@ def resume_farmer_listing(
     db.commit()
     db.refresh(listing)
     return _to_farmer_listing_response(listing, product, inventory)
+
+
+def _to_public_listing_response(
+    listing: Listing,
+    product: Product,
+    inventory: ListingInventory,
+    profile: Profile | None,
+) -> PublicListingResponse:
+    farmer_display_name = "Local Farmer"
+    if profile is not None:
+        if profile.farm_name and profile.farm_name.strip():
+            farmer_display_name = profile.farm_name.strip()
+        elif profile.full_name and profile.full_name.strip():
+            farmer_display_name = profile.full_name.strip()
+
+    return PublicListingResponse(
+        id=listing.id,
+        product_id=listing.product_id,
+        product_slug=product.slug,
+        product_name=product.name,
+        product_category=product.category,
+        title=listing.title,
+        description=listing.description,
+        price_minor=listing.price_minor,
+        currency=listing.currency,
+        unit=ProduceUnit(listing.unit),
+        available_quantity=inventory.available_quantity,
+        quality_grade=listing.quality_grade,
+        harvest_date=listing.harvest_date,
+        location_label=listing.location_label,
+        farmer_display_name=farmer_display_name,
+        media_keys=list(listing.media_keys),
+        created_at=listing.created_at,
+        updated_at=listing.updated_at,
+    )
+
+
+def list_public_listings(
+    db: Session,
+    *,
+    limit: int = 20,
+    cursor: str | None = None,
+    product_id: UUID | None = None,
+    category: str | None = None,
+    unit: ProduceUnit | None = None,
+    min_price_minor: int | None = None,
+    max_price_minor: int | None = None,
+    q: str | None = None,
+    sort: str = "-created_at",
+) -> PublicListingListResponse:
+    """Return cursor-paginated consumer-eligible listings (approved, available, in stock)."""
+    if sort not in ALLOWED_PUBLIC_SORTS:
+        raise AppError(
+            code="validation_error",
+            message=(
+                f"Unsupported sort '{sort}'. Allowed values: "
+                "-created_at, created_at, price_minor, -price_minor."
+            ),
+            status_code=422,
+        )
+    if (
+        min_price_minor is not None
+        and max_price_minor is not None
+        and min_price_minor > max_price_minor
+    ):
+        raise AppError(
+            code="validation_error",
+            message="min_price_minor cannot be greater than max_price_minor.",
+            status_code=422,
+        )
+
+    stmt = (
+        select(Listing, Product, ListingInventory, Profile)
+        .join(Product, Product.id == Listing.product_id)
+        .join(ListingInventory, ListingInventory.listing_id == Listing.id)
+        .outerjoin(Profile, Profile.user_id == Listing.farmer_id)
+        .where(
+            Listing.moderation_status == ListingModerationStatus.APPROVED.value,
+            Listing.availability_status == ListingAvailabilityStatus.AVAILABLE.value,
+            ListingInventory.available_quantity > Decimal("0"),
+            Product.is_active.is_(True),
+        )
+    )
+
+    if product_id is not None:
+        stmt = stmt.where(Listing.product_id == product_id)
+    if category is not None and category.strip():
+        stmt = stmt.where(Product.category == category.strip())
+    if unit is not None:
+        stmt = stmt.where(Listing.unit == unit.value)
+    if min_price_minor is not None:
+        stmt = stmt.where(Listing.price_minor >= min_price_minor)
+    if max_price_minor is not None:
+        stmt = stmt.where(Listing.price_minor <= max_price_minor)
+    if q is not None and q.strip():
+        pattern = f"%{q.strip()}%"
+        stmt = stmt.where(or_(Listing.title.ilike(pattern), Product.name.ilike(pattern)))
+
+    if cursor is not None:
+        sort_value, cursor_id = decode_sort_cursor(cursor, expected_sort=sort)
+        if sort == "-created_at":
+            cursor_dt = datetime.fromisoformat(str(sort_value))
+            stmt = stmt.where(
+                or_(
+                    Listing.created_at < cursor_dt,
+                    and_(Listing.created_at == cursor_dt, Listing.id < cursor_id),
+                )
+            )
+        elif sort == "created_at":
+            cursor_dt = datetime.fromisoformat(str(sort_value))
+            stmt = stmt.where(
+                or_(
+                    Listing.created_at > cursor_dt,
+                    and_(Listing.created_at == cursor_dt, Listing.id > cursor_id),
+                )
+            )
+        elif sort == "price_minor":
+            cursor_price = int(sort_value)
+            stmt = stmt.where(
+                or_(
+                    Listing.price_minor > cursor_price,
+                    and_(Listing.price_minor == cursor_price, Listing.id > cursor_id),
+                )
+            )
+        else:  # -price_minor
+            cursor_price = int(sort_value)
+            stmt = stmt.where(
+                or_(
+                    Listing.price_minor < cursor_price,
+                    and_(Listing.price_minor == cursor_price, Listing.id < cursor_id),
+                )
+            )
+
+    if sort == "-created_at":
+        stmt = stmt.order_by(Listing.created_at.desc(), Listing.id.desc())
+    elif sort == "created_at":
+        stmt = stmt.order_by(Listing.created_at.asc(), Listing.id.asc())
+    elif sort == "price_minor":
+        stmt = stmt.order_by(Listing.price_minor.asc(), Listing.id.asc())
+    else:  # -price_minor
+        stmt = stmt.order_by(Listing.price_minor.desc(), Listing.id.desc())
+
+    rows = db.execute(stmt.limit(limit + 1)).all()
+    has_more = len(rows) > limit
+    page_rows = rows[:limit]
+
+    items = [_to_public_listing_response(row[0], row[1], row[2], row[3]) for row in page_rows]
+    next_cursor: str | None = None
+    if has_more and page_rows:
+        last_listing = page_rows[-1][0]
+        last_val: str | int = (
+            last_listing.price_minor
+            if sort in ("price_minor", "-price_minor")
+            else last_listing.created_at.isoformat()
+        )
+        next_cursor = encode_sort_cursor(
+            sort=sort,
+            sort_value=last_val,
+            item_id=last_listing.id,
+        )
+
+    return PublicListingListResponse(items=items, next_cursor=next_cursor)
+
+
+def get_public_listing(
+    db: Session,
+    *,
+    listing_id: UUID,
+) -> PublicListingResponse:
+    """Return a single consumer-eligible listing, or 404 if hidden/unapproved/unavailable."""
+    row = db.execute(
+        select(Listing, Product, ListingInventory, Profile)
+        .join(Product, Product.id == Listing.product_id)
+        .join(ListingInventory, ListingInventory.listing_id == Listing.id)
+        .outerjoin(Profile, Profile.user_id == Listing.farmer_id)
+        .where(
+            Listing.id == listing_id,
+            Listing.moderation_status == ListingModerationStatus.APPROVED.value,
+            Listing.availability_status == ListingAvailabilityStatus.AVAILABLE.value,
+            ListingInventory.available_quantity > Decimal("0"),
+            Product.is_active.is_(True),
+        )
+    ).first()
+    if row is None:
+        raise AppError(
+            code="not_found",
+            message="Listing not found.",
+            status_code=404,
+        )
+    return _to_public_listing_response(row[0], row[1], row[2], row[3])

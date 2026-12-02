@@ -83,3 +83,31 @@ export interface FarmerListingUpdateInput {
   location_label?: string
   availability_status?: ListingAvailabilityStatus
 }
+
+export type PublicListingSort = '-created_at' | 'created_at' | 'price_minor' | '-price_minor'
+
+export interface PublicListing {
+  id: string
+  product_id: string
+  product_slug: string
+  product_name: string
+  product_category: string
+  title: string
+  description: string | null
+  price_minor: number
+  currency: string
+  unit: ProduceUnit
+  available_quantity: string
+  quality_grade: string | null
+  harvest_date: string | null
+  location_label: string
+  farmer_display_name: string
+  media_keys: string[]
+  created_at: string
+  updated_at: string
+}
+
+export interface PublicListingListResponse {
+  items: PublicListing[]
+  next_cursor: string | null
+}

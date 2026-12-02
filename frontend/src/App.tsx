@@ -9,6 +9,7 @@ import { RegisterPage } from './features/auth/RegisterPage'
 import { getHomePathForRole } from './features/auth/roleHome'
 import { UnauthorizedPage } from './features/auth/UnauthorizedPage'
 import { useAuth } from './features/auth/useAuth'
+import { ListingDetailPage } from './features/listings/ListingDetailPage'
 import { ProfilePage } from './features/users/ProfilePage'
 import { RoleWorkspacePage } from './features/workspaces/RoleWorkspacePage'
 
@@ -136,6 +137,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/listings/:listingId" element={<ListingDetailPage />} />
             <Route path="/unauthorized" element={<UnauthorizedPage />} />
           </Routes>
         </AppShell>

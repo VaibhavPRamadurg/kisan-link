@@ -6,7 +6,11 @@ import type {
   FarmerListingUpdateInput,
   ListingAvailabilityStatus,
   ListingModerationStatus,
+  ProduceUnit,
   ProductListResponse,
+  PublicListing,
+  PublicListingListResponse,
+  PublicListingSort,
 } from './types'
 
 export function listProducts(category?: string): Promise<ProductListResponse> {
@@ -69,4 +73,41 @@ export function resumeFarmerListing(listingId: string): Promise<FarmerListing> {
     method: 'POST',
     auth: true,
   })
+}
+
+export interface ListPublicListingsParams {
+  limit?: number
+  cursor?: string | null
+  product_id?: string
+  category?: string
+  unit?: ProduceUnit
+  min_price_minor?: number
+  max_price_minor?: number
+  q?: string
+  sort?: PublicListingSort
+}
+
+export function listPublicListings(
+  params: ListPublicListingsParams = {},
+): Promise<PublicListingListResponse> {
+  const qs = new URLSearchParams()
+  if (params.limit !== undefined) qs.set('limit', String(params.limit))
+  if (params.cursor) qs.set('cursor', params.cursor)
+  if (params.product_id) qs.set('product_id', params.product_id)
+  if (params.category) qs.set('category', params.category)
+  if (params.unit) qs.set('unit', params.unit)
+  if (params.min_price_minor !== undefined) {
+    qs.set('min_price_minor', String(params.min_price_minor))
+  }
+  if (params.max_price_minor !== undefined) {
+    qs.set('max_price_minor', String(params.max_price_minor))
+  }
+  if (params.q && params.q.trim()) qs.set('q', params.q.trim())
+  if (params.sort) qs.set('sort', params.sort)
+  const suffix = qs.toString()
+  return requestJson<PublicListingListResponse>(`/api/v1/listings${suffix ? `?${suffix}` : ''}`)
+}
+
+export function getPublicListing(listingId: string): Promise<PublicListing> {
+  return requestJson<PublicListing>(`/api/v1/listings/${listingId}`)
 }

@@ -121,3 +121,36 @@ class FarmerListingListResponse(BaseModel):
 
     items: list[FarmerListingResponse]
     next_cursor: str | None
+
+
+class PublicListingResponse(BaseModel):
+    """Consumer-safe produce listing view.
+
+    Privacy invariant: never includes farmer email, phone, street address, or exact coordinates.
+    """
+
+    id: UUID
+    product_id: UUID
+    product_slug: str
+    product_name: str
+    product_category: str
+    title: str
+    description: str | None
+    price_minor: int
+    currency: str
+    unit: ProduceUnit
+    available_quantity: Decimal
+    quality_grade: str | None
+    harvest_date: date | None
+    location_label: str
+    farmer_display_name: str
+    media_keys: list[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+class PublicListingListResponse(BaseModel):
+    """Cursor-paginated list of eligible public produce listings."""
+
+    items: list[PublicListingResponse]
+    next_cursor: str | None
