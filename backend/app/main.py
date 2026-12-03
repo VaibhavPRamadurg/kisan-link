@@ -17,6 +17,8 @@ from app.core.errors import (
 )
 from app.domains.auth.router import router as auth_router
 from app.domains.crop_id.router import router as crop_id_router
+from app.domains.orders.router import router as orders_router
+from app.domains.payments.router import router as payments_router
 from app.domains.pricing.router import router as pricing_router
 from app.domains.products.router import router as products_router
 from app.domains.users.router import router as users_router
@@ -31,10 +33,11 @@ app = FastAPI(
     summary="Kisan Link API.",
     description=(
         "Kisan Link API exposing service health, authentication/RBAC, user profiles/addresses, "
-        "produce catalog & moderation (Phase 2), price intelligence (Phase 3), and crop "
-        "identification foundation (Phase 4). Orders, logistics, and payments are not "
-        "implemented yet. Error responses use the envelope in docs/api-conventions.md. "
-        "The health route returns its own status document on both 200 and 503."
+        "produce catalog & moderation (Phase 2), price intelligence (Phase 3), crop "
+        "identification foundation (Phase 4), and cart/orders/simulated payments (Phase 5). "
+        "Logistics and shared delivery are not implemented yet. Error responses use the envelope "
+        "in docs/api-conventions.md. The health route returns its own status document on both "
+        "200 and 503."
     ),
     openapi_tags=[
         {"name": "health", "description": "Process and database reachability. No authentication."},
@@ -48,6 +51,16 @@ app = FastAPI(
         {
             "name": "crop-id",
             "description": "Access-controlled crop image upload and pluggable inference fallback.",
+        },
+        {
+            "name": "orders",
+            "description": "Consumer cart, transactional idempotent checkout, and order lifecycle.",
+        },
+        {
+            "name": "payments",
+            "description": (
+                "Clearly labelled simulated payment intents and receipts (no real funds)."
+            ),
         },
     ],
 )
@@ -71,3 +84,5 @@ app.include_router(users_router, prefix="/api/v1")
 app.include_router(products_router, prefix="/api/v1")
 app.include_router(pricing_router, prefix="/api/v1")
 app.include_router(crop_id_router, prefix="/api/v1")
+app.include_router(orders_router, prefix="/api/v1")
+app.include_router(payments_router, prefix="/api/v1")
