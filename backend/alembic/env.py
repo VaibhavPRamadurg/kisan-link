@@ -9,6 +9,7 @@ from app.core.database import Base
 from app.domains.auth import models as _auth_models  # noqa: F401
 from app.domains.crop_id import models as _crop_id_models  # noqa: F401
 from app.domains.logistics import models as _logistics_models  # noqa: F401
+from app.domains.notifications import models as _notification_models  # noqa: F401
 from app.domains.orders import models as _order_models  # noqa: F401
 from app.domains.payments import models as _payment_models  # noqa: F401
 from app.domains.pricing import models as _pricing_models  # noqa: F401
