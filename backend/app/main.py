@@ -17,6 +17,7 @@ from app.core.errors import (
 )
 from app.domains.auth.router import router as auth_router
 from app.domains.crop_id.router import router as crop_id_router
+from app.domains.logistics.router import router as logistics_router
 from app.domains.orders.router import router as orders_router
 from app.domains.payments.router import router as payments_router
 from app.domains.pricing.router import router as pricing_router
@@ -62,6 +63,12 @@ app = FastAPI(
                 "Clearly labelled simulated payment intents and receipts (no real funds)."
             ),
         },
+        {
+            "name": "logistics",
+            "description": (
+                "Service areas, transparent shared-delivery feasibility, batches, and tracking."
+            ),
+        },
     ],
 )
 
@@ -86,3 +93,4 @@ app.include_router(pricing_router, prefix="/api/v1")
 app.include_router(crop_id_router, prefix="/api/v1")
 app.include_router(orders_router, prefix="/api/v1")
 app.include_router(payments_router, prefix="/api/v1")
+app.include_router(logistics_router, prefix="/api/v1")
