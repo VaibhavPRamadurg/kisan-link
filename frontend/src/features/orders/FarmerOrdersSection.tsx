@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
 import { formatMoneyMinor } from '../listings/format'
+import { OrderDeliveryStatusBadge } from '../logistics/OrderDeliveryStatus'
 import { listOrders, transitionOrderStatus } from './api'
 import { formatOrderTimestamp, ORDER_STATUS_BADGES } from './format'
 import type { OrderRecord, OrderStatus } from './types'
@@ -126,6 +127,8 @@ export function FarmerOrdersSection() {
                     </li>
                   ))}
                 </ul>
+
+                <OrderDeliveryStatusBadge orderId={order.id} />
 
                 {nextStep ? (
                   <button

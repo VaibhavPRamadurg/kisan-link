@@ -4,6 +4,7 @@ import { CropIdentificationSection } from '../cropId/CropIdentificationSection'
 import { AdminModerationSection } from '../listings/AdminModerationSection'
 import { ConsumerCatalogSection } from '../listings/ConsumerCatalogSection'
 import { FarmerListingsSection } from '../listings/FarmerListingsSection'
+import { AdminLogisticsSection } from '../logistics/AdminLogisticsSection'
 import { AdminOrdersSection } from '../orders/AdminOrdersSection'
 import { ConsumerOrdersSection } from '../orders/ConsumerOrdersSection'
 import { FarmerOrdersSection } from '../orders/FarmerOrdersSection'
@@ -93,6 +94,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
         <>
           <AdminModerationSection />
           <AdminOrdersSection />
+          <AdminLogisticsSection />
           <AdminPricingSection />
         </>
       ) : null}
@@ -109,7 +111,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted">
-          Shared-delivery logistics batches and analytics dashboards are not active yet.
+          Notifications and aggregate analytics dashboards are not active yet.
         </p>
       </section>
     </div>

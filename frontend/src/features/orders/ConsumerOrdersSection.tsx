@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
 import { formatMoneyMinor } from '../listings/format'
+import { OrderDeliveryStatusBadge } from '../logistics/OrderDeliveryStatus'
 import { fetchMyAddresses } from '../users/api'
 import type { Address } from '../users/types'
 import {
@@ -419,6 +420,8 @@ export function ConsumerOrdersSection() {
                         Simulated Receipt: {pay.receipt_code} (no real charge)
                       </p>
                     ) : null}
+
+                    <OrderDeliveryStatusBadge orderId={order.id} />
 
                     {order.cancellation_reason ? (
                       <p className="mt-2 text-xs text-red-800">
