@@ -15,6 +15,7 @@ from app.core.pagination import (
     encode_sort_cursor,
     encode_timestamp_cursor,
 )
+from app.domains.notifications.service import dispatch_notification
 from app.domains.products.models import (
     Listing,
     ListingAvailabilityStatus,
@@ -693,6 +694,18 @@ def moderate_listing(
             "to_status": target_status,
             "reason": cleaned_reason,
         },
+    )
+    dispatch_notification(
+        db,
+        user_id=listing.farmer_id,
+        event_type="listing.moderated",
+        context={
+            "listing_id": str(listing.id),
+            "listing_title": listing.title,
+            "moderation_status": target_status,
+            "reason": cleaned_reason,
+        },
+        commit=False,
     )
     db.commit()
     db.refresh(listing)

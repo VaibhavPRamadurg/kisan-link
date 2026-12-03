@@ -15,9 +15,12 @@ from app.core.errors import (
     unhandled_exception_handler,
     validation_exception_handler,
 )
+from app.domains.admin.router import router as admin_router
+from app.domains.analytics.router import router as analytics_router
 from app.domains.auth.router import router as auth_router
 from app.domains.crop_id.router import router as crop_id_router
 from app.domains.logistics.router import router as logistics_router
+from app.domains.notifications.router import router as notifications_router
 from app.domains.orders.router import router as orders_router
 from app.domains.payments.router import router as payments_router
 from app.domains.pricing.router import router as pricing_router
@@ -69,6 +72,18 @@ app = FastAPI(
                 "Service areas, transparent shared-delivery feasibility, batches, and tracking."
             ),
         },
+        {
+            "name": "notifications",
+            "description": "In-app notifications inbox, preferences, and disabled external stubs.",
+        },
+        {
+            "name": "admin",
+            "description": "Admin-only user directory and immutable audit log search.",
+        },
+        {
+            "name": "analytics",
+            "description": "Privacy-aware aggregate operational metrics (zero PII).",
+        },
     ],
 )
 
@@ -94,3 +109,6 @@ app.include_router(crop_id_router, prefix="/api/v1")
 app.include_router(orders_router, prefix="/api/v1")
 app.include_router(payments_router, prefix="/api/v1")
 app.include_router(logistics_router, prefix="/api/v1")
+app.include_router(notifications_router, prefix="/api/v1")
+app.include_router(admin_router, prefix="/api/v1")
+app.include_router(analytics_router, prefix="/api/v1")
