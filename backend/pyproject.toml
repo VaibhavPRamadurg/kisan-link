@@ -17,6 +17,7 @@ dependencies = [
   "pydantic-settings>=2.16",
   "argon2-cffi>=23.1",
   "PyJWT>=2.10",
+  "python-multipart>=0.0.20",
 ]
 
 [project.optional-dependencies]

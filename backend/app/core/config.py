@@ -31,6 +31,7 @@ class Settings(BaseSettings):
 
     upload_storage_dir: str = str(REPO_ROOT / ".local_uploads")
     crop_id_max_bytes: int = 5 * 1024 * 1024
+    crop_id_provider_mode: Literal["demo_fallback", "unavailable"] = "demo_fallback"
 
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":
