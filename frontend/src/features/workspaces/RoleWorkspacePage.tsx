@@ -1,3 +1,5 @@
+import { AdminAnalyticsAndAuditSection } from '../analytics/AdminAnalyticsAndAuditSection'
+import { FarmerAnalyticsSection } from '../analytics/FarmerAnalyticsSection'
 import type { UserRole } from '../auth/types'
 import { useAuth } from '../auth/useAuth'
 import { CropIdentificationSection } from '../cropId/CropIdentificationSection'
@@ -5,6 +7,7 @@ import { AdminModerationSection } from '../listings/AdminModerationSection'
 import { ConsumerCatalogSection } from '../listings/ConsumerCatalogSection'
 import { FarmerListingsSection } from '../listings/FarmerListingsSection'
 import { AdminLogisticsSection } from '../logistics/AdminLogisticsSection'
+import { NotificationsInboxSection } from '../notifications/NotificationsInboxSection'
 import { AdminOrdersSection } from '../orders/AdminOrdersSection'
 import { ConsumerOrdersSection } from '../orders/ConsumerOrdersSection'
 import { FarmerOrdersSection } from '../orders/FarmerOrdersSection'
@@ -75,8 +78,11 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
         ) : null}
       </section>
 
+      <NotificationsInboxSection />
+
       {role === 'farmer' ? (
         <>
+          <FarmerAnalyticsSection />
           <FarmerListingsSection />
           <FarmerOrdersSection />
           <MarketPricesSection />
@@ -92,6 +98,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
       ) : null}
       {role === 'admin' ? (
         <>
+          <AdminAnalyticsAndAuditSection />
           <AdminModerationSection />
           <AdminOrdersSection />
           <AdminLogisticsSection />
@@ -111,7 +118,8 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted">
-          Notifications and aggregate analytics dashboards are not active yet.
+          Core Release 1 modules (Phases 1–7) are implemented. External live feeds, real payment
+          gateways, external messaging, and trained AI models remain disabled pending approval.
         </p>
       </section>
     </div>
