@@ -1,5 +1,6 @@
 import type { UserRole } from '../auth/types'
 import { useAuth } from '../auth/useAuth'
+import { CropIdentificationSection } from '../cropId/CropIdentificationSection'
 import { AdminModerationSection } from '../listings/AdminModerationSection'
 import { ConsumerCatalogSection } from '../listings/ConsumerCatalogSection'
 import { FarmerListingsSection } from '../listings/FarmerListingsSection'
@@ -74,6 +75,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
         <>
           <FarmerListingsSection />
           <MarketPricesSection />
+          <CropIdentificationSection />
         </>
       ) : null}
       {role === 'consumer' ? (
@@ -101,7 +103,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted">
-          Crop identification, orders, delivery batches, and payments are not active yet.
+          Orders, delivery batches, and simulated payments are not active yet.
         </p>
       </section>
     </div>

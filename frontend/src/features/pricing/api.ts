@@ -55,7 +55,9 @@ export async function listAdminPriceSources(
   activeOnly = false,
 ): Promise<{ items: PriceSource[] }> {
   const query = activeOnly ? '?active_only=true' : ''
-  return requestJson<{ items: PriceSource[] }>(`/api/v1/admin/price-sources${query}`)
+  return requestJson<{ items: PriceSource[] }>(`/api/v1/admin/price-sources${query}`, {
+    auth: true,
+  })
 }
 
 export async function createAdminPriceSource(
@@ -63,7 +65,8 @@ export async function createAdminPriceSource(
 ): Promise<PriceSource> {
   return requestJson<PriceSource>('/api/v1/admin/price-sources', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: payload,
+    auth: true,
   })
 }
 
@@ -72,6 +75,7 @@ export async function createAdminPriceObservation(
 ): Promise<PriceObservation> {
   return requestJson<PriceObservation>('/api/v1/admin/price-observations', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: payload,
+    auth: true,
   })
 }
