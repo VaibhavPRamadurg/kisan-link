@@ -2,17 +2,24 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { useAuth } from '../auth/useAuth'
+import { upsertCartItem } from '../orders/api'
 import { ListingPriceContext } from '../pricing/ListingPriceContext'
 import { getPublicListing } from './api'
 import { formatMoneyMinor } from './format'
 import type { PublicListing } from './types'
 
 export function ListingDetailPage() {
+  const { user } = useAuth()
   const { listingId } = useParams<{ listingId: string }>()
   const [listing, setListing] = useState<PublicListing | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
+  const [quantity, setQuantity] = useState('1')
+  const [addingToCart, setAddingToCart] = useState(false)
+  const [cartFeedback, setCartFeedback] = useState<string | null>(null)
+  const [cartError, setCartError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!listingId) {
@@ -144,16 +151,78 @@ export function ListingDetailPage() {
         listingUnit={listing.unit}
       />
 
-      <div
-        role="note"
-        className="mt-6 rounded-md border border-line bg-paper p-4 text-sm text-muted"
-      >
-        <p className="font-medium text-ink">Read-only catalog preview</p>
-        <p className="mt-1">
-          Cart, checkout, and clearly labelled simulated payments will be introduced in Phase 5.
-          Private farmer contact details and exact farm coordinates are never shown publicly.
-        </p>
-      </div>
+      {user?.role === 'consumer' ? (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault()
+            setCartError(null)
+            setCartFeedback(null)
+            setAddingToCart(true)
+            try {
+              await upsertCartItem(listing.id, quantity.trim())
+              setCartFeedback(
+                `Added ${quantity.trim()} ${listing.unit} of "${listing.title}" to your cart.`,
+              )
+            } catch (err) {
+              setCartError(err instanceof ApiError ? err.message : 'Unable to add item to cart.')
+            } finally {
+              setAddingToCart(false)
+            }
+          }}
+          className="mt-6 flex flex-col gap-3 rounded-md border border-line bg-paper p-4"
+        >
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="add-cart-qty" className="text-xs font-medium text-ink">
+                Quantity ({listing.unit})
+              </label>
+              <input
+                id="add-cart-qty"
+                name="quantity"
+                type="text"
+                inputMode="decimal"
+                required
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                className="w-28 rounded-md border border-line bg-card px-3 py-2 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={addingToCart}
+              className="rounded-md bg-field px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {addingToCart ? 'Adding…' : 'Add to cart'}
+            </button>
+            <Link
+              to="/consumer"
+              className="rounded-md border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink"
+            >
+              Go to cart & checkout
+            </Link>
+          </div>
+          <p className="text-xs text-muted">
+            Checkout uses clearly labelled simulated payments (no real charge). Private farmer
+            contact details and exact farm coordinates are never shown publicly.
+          </p>
+          <div aria-live="polite" className="text-xs">
+            {cartError ? <p className="text-red-900">{cartError}</p> : null}
+            {cartFeedback ? <p className="font-medium text-emerald-900">{cartFeedback}</p> : null}
+          </div>
+        </form>
+      ) : (
+        <div
+          role="note"
+          className="mt-6 rounded-md border border-line bg-paper p-4 text-sm text-muted"
+        >
+          <p className="font-medium text-ink">Consumer ordering</p>
+          <p className="mt-1">
+            Sign in with a consumer account to add produce to your cart and place an order with
+            simulated payment. Private farmer contact details and exact farm coordinates are never
+            shown publicly.
+          </p>
+        </div>
+      )}
     </article>
   )
 }

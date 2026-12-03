@@ -4,6 +4,9 @@ import { CropIdentificationSection } from '../cropId/CropIdentificationSection'
 import { AdminModerationSection } from '../listings/AdminModerationSection'
 import { ConsumerCatalogSection } from '../listings/ConsumerCatalogSection'
 import { FarmerListingsSection } from '../listings/FarmerListingsSection'
+import { AdminOrdersSection } from '../orders/AdminOrdersSection'
+import { ConsumerOrdersSection } from '../orders/ConsumerOrdersSection'
+import { FarmerOrdersSection } from '../orders/FarmerOrdersSection'
 import { AdminPricingSection } from '../pricing/AdminPricingSection'
 import { MarketPricesSection } from '../pricing/MarketPricesSection'
 
@@ -74,12 +77,14 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
       {role === 'farmer' ? (
         <>
           <FarmerListingsSection />
+          <FarmerOrdersSection />
           <MarketPricesSection />
           <CropIdentificationSection />
         </>
       ) : null}
       {role === 'consumer' ? (
         <>
+          <ConsumerOrdersSection />
           <ConsumerCatalogSection />
           <MarketPricesSection />
         </>
@@ -87,6 +92,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
       {role === 'admin' ? (
         <>
           <AdminModerationSection />
+          <AdminOrdersSection />
           <AdminPricingSection />
         </>
       ) : null}
@@ -103,7 +109,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted">
-          Orders, delivery batches, and simulated payments are not active yet.
+          Shared-delivery logistics batches and analytics dashboards are not active yet.
         </p>
       </section>
     </div>

@@ -59,7 +59,7 @@ test.describe('Phase 2 produce listing lifecycle & moderation E2E', () => {
     await expect(consumerCard).toBeVisible()
     await consumerCard.getByRole('link', { name: /view details/i }).click()
     await expect(page.getByRole('heading', { name: uniqueTitle })).toBeVisible()
-    await expect(page.getByText(/read-only catalog preview/i)).toBeVisible()
+    await expect(page.getByRole('button', { name: /add to cart/i })).toBeVisible()
 
     // 5. Farmer pauses listing -> consumer can no longer see it
     await page.getByRole('button', { name: /sign out/i }).click()
