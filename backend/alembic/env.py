@@ -7,6 +7,7 @@ from app.core import audit as _audit_models  # noqa: F401
 from app.core.config import get_settings
 from app.core.database import Base
 from app.domains.auth import models as _auth_models  # noqa: F401
+from app.domains.crop_id import models as _crop_id_models  # noqa: F401
 from app.domains.pricing import models as _pricing_models  # noqa: F401
 from app.domains.products import models as _product_models  # noqa: F401
 from app.domains.users import models as _user_models  # noqa: F401

@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     refresh_token_ttl_days: int = 7
     cookie_secure: bool = False
 
+    upload_storage_dir: str = str(REPO_ROOT / ".local_uploads")
+    crop_id_max_bytes: int = 5 * 1024 * 1024
+
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":
         if self.app_env == "production":
