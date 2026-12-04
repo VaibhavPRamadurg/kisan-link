@@ -6,9 +6,11 @@ This document governs Kisan Link's **Crop Identification** domain (Phase 4) and 
 
 ## 1. Current Product Truthfulness Boundary
 
-- **Active mode:** `DemoFallbackCropProvider` (or `UnavailableCropProvider` when `CROP_ID_PROVIDER_MODE=unavailable`).
-- **No trained model or external AI API is active.** Every API response sets `is_fallback = true`, `processing_status = "completed_demo"` (or `"unavailable"` / `"failed"`), and an explicit non-diagnostic `disclaimer_text`.
-- **Strictly out of scope:** Pest diagnosis, plant disease diagnosis, soil/fertilizer prescriptions, and pesticide/chemical treatment recommendations are **not** provided and must not be added without separate domain-expert scoping and safety validation.
+- **Supported provider modes (`CROP_ID_PROVIDER_MODE`):**
+  - `demo_fallback` (default): `DemoFallbackCropProvider` returns `is_fallback = true`, `processing_status = "completed_demo"`, and a demo placeholder disclaimer.
+  - `unavailable`: `UnavailableCropProvider` returns `is_fallback = true`, `processing_status = "unavailable"`.
+  - `gemini_vision` (Phase 9B, opt-in via `GEMINI_API_KEY`): `GeminiVisionCropProvider` invokes `gemini-4-hydrogen` via the official `google-genai` Interactions API with **`store=False`** (images are not retained server-side by Gemini) and returns `is_fallback = false`, `processing_status = "completed_ai"`, bounded `confidence_score`, `visual_observations`, and an explicit **unverified AI visual suggestion** disclaimer. If `GEMINI_API_KEY` is missing, the backend safely falls back to `UnavailableCropProvider`.
+- **Strictly out of scope:** Pest diagnosis, plant disease diagnosis, soil/fertilizer prescriptions, and pesticide/chemical treatment recommendations are **not** provided (and are explicitly forbidden in the Gemini system instruction and disclaimers).
 
 ---
 

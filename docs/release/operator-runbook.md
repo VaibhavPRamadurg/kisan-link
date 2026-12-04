@@ -17,7 +17,9 @@ Copy `.env.example` to `.env` for local development or inject variables via your
 | `COOKIE_SECURE` | Yes | `false` | Must be `true` in production (enforced by `Settings.validate_production_security()`) |
 | `UPLOAD_STORAGE_DIR` | No | `.local_uploads` | Persistent writable volume outside the web root (or approved object storage backend in a future phase) |
 | `CROP_ID_MAX_BYTES` | No | `5242880` (5 MiB) | Keep bounded (`<= 5 MiB`) to prevent memory exhaustion |
-| `CROP_ID_PROVIDER_MODE` | No | `demo_fallback` | `demo_fallback` or `unavailable` (no trained model active in Release 1) |
+| `CROP_ID_PROVIDER_MODE` | No | `demo_fallback` | `demo_fallback`, `unavailable`, or `gemini_vision` (opt-in with `GEMINI_API_KEY`) |
+| `GEMINI_API_KEY` | Conditional | unset | Required only when `CROP_ID_PROVIDER_MODE=gemini_vision`; inject via secret manager, never log or commit |
+| `GEMINI_CROP_ID_MODEL` | No | `gemini-4-hydrogen` | Current Gemini multimodal model used by `GeminiVisionCropProvider` (`store=False`) |
 | `VITE_API_BASE_URL` | Frontend | empty (uses Vite proxy) | Exact HTTPS API origin when frontend and backend are hosted on separate origins |
 
 ## 2. Startup & Health Verification
