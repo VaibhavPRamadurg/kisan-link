@@ -108,7 +108,7 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
 
       <section aria-labelledby="upcoming-heading" className="rounded-lg border border-line bg-card p-6">
         <h3 id="upcoming-heading" className="text-lg font-semibold">
-          Upcoming modules for this role
+          Included Release 1 modules for this role
         </h3>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {config.upcoming.map((item) => (
@@ -118,8 +118,9 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted">
-          Core Release 1 modules (Phases 1–7) are implemented. External live feeds, real payment
-          gateways, external messaging, and trained AI models remain disabled pending approval.
+          Core Release 1 modules (Phases 1–7) are active above. External live feeds, real payment
+          gateways, external messaging, interactive map tiles, and trained AI models remain disabled
+          pending explicit approval.
         </p>
       </section>
     </div>

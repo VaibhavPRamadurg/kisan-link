@@ -13,12 +13,12 @@ import { ListingDetailPage } from './features/listings/ListingDetailPage'
 import { ProfilePage } from './features/users/ProfilePage'
 import { RoleWorkspacePage } from './features/workspaces/RoleWorkspacePage'
 
-const notBuilt = [
-  'Market prices with provenance (Phase 3)',
-  'Crop identification demo foundation (Phase 4)',
-  'Orders & simulated payment (Phase 5)',
-  'Shared delivery & maps (Phase 6)',
-  'Notifications & analytics (Phase 7)',
+const releaseBoundaries = [
+  'Simulated payments only — no real gateway charges or stored card/UPI credentials',
+  'Crop identification uses a labelled demo/unavailable fallback (no trained model active)',
+  'Market prices carry explicit provenance — no unapproved live third-party feed',
+  'Shared delivery requires passing all 6 transparent feasibility checks before assignment',
+  'In-app notifications are active; external email and SMS delivery remain disabled',
 ]
 
 function HomePage() {
@@ -77,18 +77,18 @@ function HomePage() {
 
       <section aria-labelledby="scope-heading" className="rounded-lg border border-line bg-card p-5">
         <h2 id="scope-heading" className="text-lg font-semibold">
-          Not built yet
+          Release 1 truthfulness boundaries
         </h2>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {notBuilt.map((item) => (
+          {releaseBoundaries.map((item) => (
             <li key={item} className="rounded-md bg-paper px-3 py-2 text-sm">
               {item}
             </li>
           ))}
         </ul>
         <p className="mt-4 text-sm text-muted">
-          Prices, crop identification, delivery, and payments do not have results to show. Nothing
-          on this page is a live market quote, a diagnosis, or a payment.
+          Every workflow discloses its current data provenance and operating limits. Nothing in
+          Release 1 processes live payments, real-time carrier tracking, or trained AI diagnoses.
         </p>
       </section>
     </div>

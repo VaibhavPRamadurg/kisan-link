@@ -39,6 +39,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex min-h-svh max-w-4xl flex-col px-5 py-8">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-field focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
         <div>
           <Link
@@ -109,10 +116,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
-      <main className="flex flex-1 flex-col gap-6 py-6">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col gap-6 py-6">
+        {children}
+      </main>
 
       <footer className="border-t border-line pt-4 text-sm text-muted">
-        Phase 1.4 — User profiles, geo-ready addresses &amp; audited overrides.
+        Kisan Link Release 1 — Payments are simulated; crop identification uses a demo fallback;
+        external live market feeds, carriers, and email/SMS providers remain disabled.
       </footer>
     </div>
   )
