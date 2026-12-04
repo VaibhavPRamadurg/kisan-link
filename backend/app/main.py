@@ -15,6 +15,7 @@ from app.core.errors import (
     unhandled_exception_handler,
     validation_exception_handler,
 )
+from app.core.observability import SecurityAndRequestIdMiddleware
 from app.domains.admin.router import router as admin_router
 from app.domains.analytics.router import router as analytics_router
 from app.domains.auth.router import router as auth_router
@@ -87,12 +88,14 @@ app = FastAPI(
     ],
 )
 
+app.add_middleware(SecurityAndRequestIdMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+    expose_headers=["X-Request-ID"],
 )
 
 app.add_exception_handler(AppError, app_error_handler)
