@@ -19,26 +19,24 @@ _NEW_STATUSES = "('pending', 'completed_demo', 'completed_ai', 'unavailable', 'f
 
 
 def upgrade() -> None:
-    op.drop_constraint(
-        "ck_crop_identification_requests_valid_processing_status",
-        "crop_identification_requests",
-        type_="check",
+    op.execute(
+        "ALTER TABLE crop_identification_requests "
+        "DROP CONSTRAINT IF EXISTS ck_crop_identification_requests_valid_processing_status;"
     )
-    op.create_check_constraint(
-        "ck_crop_identification_requests_valid_processing_status",
-        "crop_identification_requests",
-        f"processing_status IN {_NEW_STATUSES}",
+    op.execute(
+        "ALTER TABLE crop_identification_requests "
+        "ADD CONSTRAINT ck_crop_identification_requests_valid_processing_status "
+        f"CHECK (processing_status IN {_NEW_STATUSES});"
     )
 
 
 def downgrade() -> None:
-    op.drop_constraint(
-        "ck_crop_identification_requests_valid_processing_status",
-        "crop_identification_requests",
-        type_="check",
+    op.execute(
+        "ALTER TABLE crop_identification_requests "
+        "DROP CONSTRAINT IF EXISTS ck_crop_identification_requests_valid_processing_status;"
     )
-    op.create_check_constraint(
-        "ck_crop_identification_requests_valid_processing_status",
-        "crop_identification_requests",
-        f"processing_status IN {_OLD_STATUSES}",
+    op.execute(
+        "ALTER TABLE crop_identification_requests "
+        "ADD CONSTRAINT ck_crop_identification_requests_valid_processing_status "
+        f"CHECK (processing_status IN {_OLD_STATUSES});"
     )
