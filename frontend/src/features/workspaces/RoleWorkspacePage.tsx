@@ -118,8 +118,9 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted">
-          Core Release 1 modules (Phases 1–7) are active above. External live feeds, real payment
-          gateways, external messaging, interactive map tiles, and trained AI models remain disabled
+          Core Release 1 modules (Phases 1–7) and Leaflet + OpenStreetMap pin-drop / admin dispatch
+          maps (Phase 9A) are active above. External live market feeds, real payment gateways,
+          external messaging, live GPS vehicle tracking, and trained AI models remain disabled
           pending explicit approval.
         </p>
       </section>
