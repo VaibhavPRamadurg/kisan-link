@@ -1,13 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { ApiError } from '../../api/client'
-import { listCropIdentifications, submitCropIdentification } from './api'
-import type { CropIdentificationRecord, CropIdentificationStatus } from './types'
+import {
+  fetchCropProviderStatus,
+  listCropIdentifications,
+  submitCropIdentification,
+} from './api'
+import type {
+  CropIdentificationRecord,
+  CropIdentificationStatus,
+  CropProviderStatus,
+} from './types'
 
 const MAX_BYTES = 5 * 1024 * 1024
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 const STATUS_BADGES: Record<CropIdentificationStatus, { label: string; tone: string }> = {
+  completed_ai: {
+    label: 'AI suggestion — unverified',
+    tone: 'border-emerald-300 bg-emerald-50 text-emerald-950',
+  },
   completed_demo: {
     label: 'Demo placeholder — not a verified diagnosis',
     tone: 'border-amber-300 bg-amber-50 text-amber-950',
@@ -24,6 +36,13 @@ const STATUS_BADGES: Record<CropIdentificationStatus, { label: string; tone: str
     label: 'Pending',
     tone: 'border-slate-300 bg-slate-100 text-slate-800',
   },
+}
+
+function formatConfidence(score: string | null): string {
+  if (!score) return 'Not applicable'
+  const parsed = Number(score)
+  if (!Number.isFinite(parsed)) return score
+  return `${(parsed * 100).toFixed(1)}% (${score})`
 }
 
 function formatBytes(bytes: number): string {
@@ -50,6 +69,7 @@ export function CropIdentificationSection() {
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null)
 
   const [records, setRecords] = useState<CropIdentificationRecord[]>([])
+  const [providerStatus, setProviderStatus] = useState<CropProviderStatus | null>(null)
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -57,11 +77,15 @@ export function CropIdentificationSection() {
 
   useEffect(() => {
     let active = true
-    void listCropIdentifications({ limit: 10 })
-      .then((res) => {
+    void Promise.all([
+      listCropIdentifications({ limit: 10 }),
+      fetchCropProviderStatus().catch(() => null),
+    ])
+      .then(([res, status]) => {
         if (!active) return
         setRecords(res.items)
         setNextCursor(res.next_cursor)
+        setProviderStatus(status)
         setLoadError(null)
       })
       .catch((err: unknown) => {
@@ -140,6 +164,8 @@ export function CropIdentificationSection() {
     }
   }
 
+  const isGeminiActive = providerStatus?.provider_name === 'gemini_vision'
+
   return (
     <section
       aria-labelledby="crop-id-heading"
@@ -147,24 +173,41 @@ export function CropIdentificationSection() {
     >
       <div>
         <h3 id="crop-id-heading" className="text-lg font-semibold text-ink">
-          Crop identification (demo foundation)
+          {isGeminiActive
+            ? 'Crop identification (Gemini Vision AI — unverified)'
+            : 'Crop identification (demo foundation)'}
         </h3>
         <p className="mt-1 text-sm text-muted">
-          Upload a crop photo to test the access-controlled intake workflow.
+          {isGeminiActive
+            ? 'Upload a crop or produce photo for an AI-assisted visual identification suggestion.'
+            : 'Upload a crop photo to test the access-controlled intake workflow.'}
         </p>
       </div>
 
-      <div
-        role="note"
-        className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
-      >
-        <p className="font-semibold">Demo placeholder mode — no trained AI model is active</p>
-        <p className="mt-1 text-xs">
-          Outputs returned right now are clearly labelled demo placeholders or unavailable states.
-          Kisan Link does not perform pest or disease diagnosis and does not provide agricultural
-          treatment recommendations.
-        </p>
-      </div>
+      {isGeminiActive && providerStatus ? (
+        <div
+          role="note"
+          className="mt-4 rounded-md border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950"
+        >
+          <p className="font-semibold">
+            Gemini Vision AI active ({providerStatus.model_version}) — unverified visual suggestion
+            only
+          </p>
+          <p className="mt-1 text-xs">{providerStatus.mode_summary}</p>
+        </div>
+      ) : (
+        <div
+          role="note"
+          className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+        >
+          <p className="font-semibold">Demo placeholder mode — no trained AI model is active</p>
+          <p className="mt-1 text-xs">
+            Outputs returned right now are clearly labelled demo placeholders or unavailable states.
+            Kisan Link does not perform pest or disease diagnosis and does not provide agricultural
+            treatment recommendations.
+          </p>
+        </div>
+      )}
 
       <form
         aria-labelledby="crop-id-form-heading"
@@ -302,9 +345,20 @@ export function CropIdentificationSection() {
                     </div>
                     <div>
                       <dt className="inline font-medium text-ink">Confidence: </dt>
-                      <dd className="inline">{rec.confidence_score ?? 'Not applicable'}</dd>
+                      <dd className="inline">{formatConfidence(rec.confidence_score)}</dd>
                     </div>
                   </dl>
+
+                  {rec.visual_observations.length > 0 ? (
+                    <div className="mt-2 rounded border border-line bg-card px-2.5 py-1.5 text-xs">
+                      <p className="font-medium text-ink">Visual observations:</p>
+                      <ul className="mt-1 list-disc pl-4 text-muted">
+                        {rec.visual_observations.map((obs) => (
+                          <li key={obs}>{obs}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
 
                   {rec.error_message ? (
                     <p className="mt-2 rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-900">

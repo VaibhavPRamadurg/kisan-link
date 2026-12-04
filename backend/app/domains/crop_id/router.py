@@ -16,6 +16,7 @@ from app.domains.crop_id.providers import CropInferenceProvider, get_default_cro
 from app.domains.crop_id.schemas import (
     CropIdentificationListResponse,
     CropIdentificationResponse,
+    CropProviderStatusResponse,
 )
 from app.domains.crop_id.service import (
     get_crop_identification,
@@ -94,6 +95,44 @@ def get_crop_identifications(
     cursor: Annotated[str | None, Query()] = None,
 ) -> CropIdentificationListResponse:
     return list_crop_identifications(db, actor=actor, limit=limit, cursor=cursor)
+
+
+@router.get(
+    "/provider-status",
+    response_model=CropProviderStatusResponse,
+    summary="Inspect the currently active crop identification provider mode (no secrets)",
+)
+def get_crop_provider_status(
+    _actor: Annotated[User, Depends(require_roles(UserRole.FARMER, UserRole.ADMIN))],
+    provider: Annotated[CropInferenceProvider, Depends(get_crop_provider)],
+) -> CropProviderStatusResponse:
+    if provider.provider_name == "gemini_vision":
+        return CropProviderStatusResponse(
+            provider_name=provider.provider_name,
+            model_version=provider.model_version,
+            is_fallback=False,
+            mode_summary=(
+                f"Gemini multimodal vision ({provider.model_version}) is active for visual crop "
+                "suggestions (unverified; not a pest/disease diagnosis). Images are processed with "
+                "store=False."
+            ),
+        )
+    if provider.provider_name == "unavailable":
+        return CropProviderStatusResponse(
+            provider_name=provider.provider_name,
+            model_version=provider.model_version,
+            is_fallback=True,
+            mode_summary="Crop identification is currently unavailable because no model is active.",
+        )
+    return CropProviderStatusResponse(
+        provider_name=provider.provider_name,
+        model_version=provider.model_version,
+        is_fallback=True,
+        mode_summary=(
+            "Demo placeholder mode is active. Outputs are clearly labelled demo placeholders and "
+            "not a trained model or verified diagnosis."
+        ),
+    )
 
 
 @router.get(

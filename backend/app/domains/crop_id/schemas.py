@@ -23,6 +23,7 @@ class CropIdentificationResponse(BaseModel):
     model_version: str
     predicted_crop_label: str | None
     confidence_score: Decimal | None
+    visual_observations: list[str]
     disclaimer_text: str
     error_code: str | None
     error_message: str | None
@@ -32,6 +33,12 @@ class CropIdentificationResponse(BaseModel):
 
     @classmethod
     def from_model(cls, record: CropIdentificationRequest) -> "CropIdentificationResponse":
+        raw_obs = record.raw_metadata.get("visual_observations") if record.raw_metadata else None
+        observations = (
+            [str(item) for item in raw_obs if isinstance(item, str) and item.strip()]
+            if isinstance(raw_obs, list)
+            else []
+        )
         return cls(
             id=record.id,
             user_id=record.user_id,
@@ -46,6 +53,7 @@ class CropIdentificationResponse(BaseModel):
             model_version=record.model_version,
             predicted_crop_label=record.predicted_crop_label,
             confidence_score=record.confidence_score,
+            visual_observations=observations,
             disclaimer_text=record.disclaimer_text,
             error_code=record.error_code,
             error_message=record.error_message,
@@ -58,3 +66,12 @@ class CropIdentificationResponse(BaseModel):
 class CropIdentificationListResponse(BaseModel):
     items: list[CropIdentificationResponse]
     next_cursor: str | None
+
+
+class CropProviderStatusResponse(BaseModel):
+    """Truthful disclosure of the currently active crop identification provider (no secrets)."""
+
+    provider_name: str
+    model_version: str
+    is_fallback: bool
+    mode_summary: str

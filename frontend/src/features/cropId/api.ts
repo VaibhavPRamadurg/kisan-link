@@ -1,5 +1,15 @@
 import { requestJson } from '../../api/client'
-import type { CropIdentificationListResponse, CropIdentificationRecord } from './types'
+import type {
+  CropIdentificationListResponse,
+  CropIdentificationRecord,
+  CropProviderStatus,
+} from './types'
+
+export function fetchCropProviderStatus(): Promise<CropProviderStatus> {
+  return requestJson<CropProviderStatus>('/api/v1/crop-identifications/provider-status', {
+    auth: true,
+  })
+}
 
 export async function submitCropIdentification(
   file: File,

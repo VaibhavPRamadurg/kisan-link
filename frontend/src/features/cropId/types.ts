@@ -1,4 +1,9 @@
-export type CropIdentificationStatus = 'pending' | 'completed_demo' | 'unavailable' | 'failed'
+export type CropIdentificationStatus =
+  | 'pending'
+  | 'completed_demo'
+  | 'completed_ai'
+  | 'unavailable'
+  | 'failed'
 
 export interface CropIdentificationRecord {
   id: string
@@ -14,6 +19,7 @@ export interface CropIdentificationRecord {
   model_version: string
   predicted_crop_label: string | null
   confidence_score: string | null
+  visual_observations: string[]
   disclaimer_text: string
   error_code: string | null
   error_message: string | null
@@ -25,4 +31,11 @@ export interface CropIdentificationRecord {
 export interface CropIdentificationListResponse {
   items: CropIdentificationRecord[]
   next_cursor: string | null
+}
+
+export interface CropProviderStatus {
+  provider_name: string
+  model_version: string
+  is_fallback: boolean
+  mode_summary: string
 }

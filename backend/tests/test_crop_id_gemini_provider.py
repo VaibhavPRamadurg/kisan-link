@@ -195,7 +195,19 @@ def test_crop_id_api_persists_completed_ai_and_handles_provider_failure(
             assert body["model_version"] == "gemini-4-hydrogen"
             assert body["predicted_crop_label"] == "Tomato"
             assert body["confidence_score"] == "0.875"
+            assert body["visual_observations"] == ["Glossy red skin visible."]
             assert "not a certified agronomic diagnosis" in body["disclaimer_text"]
+
+            status_res = client.get(
+                "/api/v1/crop-identifications/provider-status",
+                headers=headers,
+            )
+            assert status_res.status_code == 200
+            status_body = status_res.json()
+            assert status_body["provider_name"] == "gemini_vision"
+            assert status_body["model_version"] == "gemini-4-hydrogen"
+            assert status_body["is_fallback"] is False
+            assert "store=False" in status_body["mode_summary"]
 
             # Simulate upstream SDK failure -> cleanly stored as failed without leaking errors
             app.dependency_overrides[get_crop_provider] = lambda: GeminiVisionCropProvider(
