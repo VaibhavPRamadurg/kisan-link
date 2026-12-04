@@ -19,6 +19,8 @@ from app.domains.logistics.models import (
     ServiceArea,
 )
 from app.domains.logistics.schemas import (
+    BatchDispatchMapResponse,
+    BatchMapStop,
     BatchOrderCheckRequest,
     DeliveryAssignmentSummary,
     DeliveryBatchCreateRequest,
@@ -32,6 +34,7 @@ from app.domains.logistics.state_machine import (
     validate_batch_transition,
 )
 from app.domains.orders.models import Order, OrderLine, OrderStatus
+from app.domains.users.models import Address, Profile
 
 
 def create_service_area(
@@ -601,4 +604,211 @@ def get_order_delivery_status(
         eligibility_reasons=list(assignment.eligibility_reasons),
         status_notes=assignment.status_notes,
         updated_at=assignment.updated_at,
+    )
+
+
+def _pick_best_address(addresses: list[Address]) -> Address | None:
+    """Prefer default address with coordinates, then any geo-tagged address, then default."""
+    if not addresses:
+        return None
+    for addr in addresses:
+        if addr.is_default and addr.latitude is not None and addr.longitude is not None:
+            return addr
+    for addr in addresses:
+        if addr.latitude is not None and addr.longitude is not None:
+            return addr
+    for addr in addresses:
+        if addr.is_default:
+            return addr
+    return addresses[0]
+
+
+def _extract_snapshot_float(snapshot: dict[str, object], key: str) -> float | None:
+    raw = snapshot.get(key)
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    if isinstance(raw, str):
+        try:
+            return float(raw)
+        except ValueError:
+            return None
+    return None
+
+
+def _format_area_summary(
+    *,
+    city: object = None,
+    district: object = None,
+    state: object = None,
+    postal_code: object = None,
+) -> str:
+    parts = [str(p).strip() for p in (city, district, state) if p and str(p).strip()]
+    base = ", ".join(parts) if parts else "Area not specified"
+    if postal_code and str(postal_code).strip():
+        return f"{base} ({str(postal_code).strip()})"
+    return base
+
+
+def get_batch_dispatch_map(db: Session, *, batch_id: UUID) -> BatchDispatchMapResponse:
+    """Assemble admin-only pickup and dropoff stop coordinates for a shared-delivery batch.
+
+    Privacy & truthfulness invariants:
+    - Route is strictly admin-only; exact farm coordinates must never be exposed publicly.
+    - Coordinates come solely from stored farm pickup addresses and order delivery snapshots
+      (`is_live_tracking = False`), never live GPS vehicle telemetry.
+    """
+    batch = db.get(DeliveryBatch, batch_id)
+    if batch is None:
+        raise AppError(status_code=404, code="NOT_FOUND", message="Delivery batch not found.")
+
+    area = db.get(ServiceArea, batch.service_area_id)
+    if area is None:
+        raise AppError(status_code=404, code="NOT_FOUND", message="Service area not found.")
+
+    assignments = list(
+        db.scalars(
+            select(DeliveryAssignment)
+            .where(
+                DeliveryAssignment.batch_id == batch.id,
+                DeliveryAssignment.status != DeliveryAssignmentStatus.CANCELLED.value,
+            )
+            .order_by(DeliveryAssignment.created_at.asc())
+        ).all()
+    )
+
+    order_ids = [a.order_id for a in assignments]
+    orders_by_id: dict[UUID, Order] = {}
+    lines_by_order: dict[UUID, list[OrderLine]] = {}
+    farmer_order_map: dict[UUID, list[UUID]] = {}
+
+    if order_ids:
+        for order in db.scalars(select(Order).where(Order.id.in_(order_ids))).all():
+            orders_by_id[order.id] = order
+
+        for line in db.scalars(select(OrderLine).where(OrderLine.order_id.in_(order_ids))).all():
+            lines_by_order.setdefault(line.order_id, []).append(line)
+            farmer_orders = farmer_order_map.setdefault(line.farmer_id, [])
+            if line.order_id not in farmer_orders:
+                farmer_orders.append(line.order_id)
+
+    farmer_ids = list(farmer_order_map.keys())
+    consumer_ids = list({o.consumer_id for o in orders_by_id.values()})
+    all_user_ids = list({*farmer_ids, *consumer_ids})
+
+    addresses_by_user: dict[UUID, list[Address]] = {}
+    if all_user_ids:
+        for addr in db.scalars(
+            select(Address)
+            .where(Address.user_id.in_(all_user_ids))
+            .order_by(Address.is_default.desc(), Address.created_at.asc())
+        ).all():
+            addresses_by_user.setdefault(addr.user_id, []).append(addr)
+
+    farmer_profiles: dict[UUID, Profile] = {}
+    if farmer_ids:
+        for farmer_prof in db.scalars(select(Profile).where(Profile.user_id.in_(farmer_ids))).all():
+            farmer_profiles[farmer_prof.user_id] = farmer_prof
+
+    pickup_stops: list[BatchMapStop] = []
+    for farmer_id in sorted(farmer_ids, key=str):
+        best_addr = _pick_best_address(addresses_by_user.get(farmer_id, []))
+        profile_row = farmer_profiles.get(farmer_id)
+        display_name = (
+            (profile_row.farm_name if profile_row and profile_row.farm_name else None)
+            or (profile_row.full_name if profile_row and profile_row.full_name else None)
+            or f"Farmer {str(farmer_id)[:8]}"
+        )
+        lat = float(best_addr.latitude) if best_addr and best_addr.latitude is not None else None
+        lng = float(best_addr.longitude) if best_addr and best_addr.longitude is not None else None
+        area_summary = (
+            _format_area_summary(
+                city=best_addr.city,
+                district=best_addr.district,
+                state=best_addr.state,
+                postal_code=best_addr.postal_code,
+            )
+            if best_addr
+            else "No farm pickup address saved"
+        )
+        pickup_stops.append(
+            BatchMapStop(
+                stop_type="pickup",
+                stop_id=farmer_id,
+                label=f"Pickup · {display_name}",
+                area_summary=area_summary,
+                latitude=lat,
+                longitude=lng,
+                has_coordinates=(lat is not None and lng is not None),
+                related_order_ids=farmer_order_map[farmer_id],
+            )
+        )
+
+    dropoff_stops: list[BatchMapStop] = []
+    for assignment in assignments:
+        assigned_order = orders_by_id.get(assignment.order_id)
+        if assigned_order is None:
+            continue
+        snap = dict(assigned_order.delivery_address_snapshot)
+        lat = _extract_snapshot_float(snap, "latitude")
+        lng = _extract_snapshot_float(snap, "longitude")
+
+        if lat is None or lng is None:
+            fallback_addr = _pick_best_address(
+                addresses_by_user.get(assigned_order.consumer_id, [])
+            )
+            if (
+                fallback_addr is not None
+                and fallback_addr.latitude is not None
+                and fallback_addr.longitude is not None
+            ):
+                lat = float(fallback_addr.latitude)
+                lng = float(fallback_addr.longitude)
+
+        snap_label = str(snap.get("label") or "").strip()
+        short_id = str(assigned_order.id)[:8]
+        label = (
+            f"Dropoff · Order #{short_id} ({snap_label})"
+            if snap_label
+            else f"Dropoff · Order #{short_id}"
+        )
+        dropoff_stops.append(
+            BatchMapStop(
+                stop_type="dropoff",
+                stop_id=assigned_order.id,
+                label=label,
+                area_summary=_format_area_summary(
+                    city=snap.get("city"),
+                    district=snap.get("district"),
+                    state=snap.get("state"),
+                    postal_code=snap.get("postal_code"),
+                ),
+                latitude=lat,
+                longitude=lng,
+                has_coordinates=(lat is not None and lng is not None),
+                related_order_ids=[assigned_order.id],
+                estimated_weight_kg=assignment.estimated_weight_kg,
+            )
+        )
+
+    all_stops = [*pickup_stops, *dropoff_stops]
+    mapped_count = sum(1 for s in all_stops if s.has_coordinates)
+    unmapped_count = len(all_stops) - mapped_count
+
+    return BatchDispatchMapResponse(
+        batch_id=batch.id,
+        batch_code=batch.batch_code,
+        route_label=batch.route_label,
+        service_area_name=area.name,
+        service_area_district=area.district,
+        service_area_state=area.state,
+        status=DeliveryBatchStatus(batch.status),
+        pickup_stops=pickup_stops,
+        dropoff_stops=dropoff_stops,
+        mapped_stops_count=mapped_count,
+        unmapped_stops_count=unmapped_count,
+        is_live_tracking=False,
+        coordinate_source_note=(
+            "Pins show saved farm pickup addresses and order delivery coordinates for admin "
+            "coordination only. This is not live vehicle GPS tracking."
+        ),
     )

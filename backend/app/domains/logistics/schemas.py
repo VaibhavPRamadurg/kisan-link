@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -192,3 +193,35 @@ class OrderDeliveryStatusResponse(BaseModel):
     eligibility_reasons: list[str]
     status_notes: str | None
     updated_at: datetime | None
+
+
+class BatchMapStop(BaseModel):
+    """Single pickup or dropoff stop plotted on the admin shared-delivery dispatch map."""
+
+    stop_type: Literal["pickup", "dropoff"]
+    stop_id: UUID
+    label: str
+    area_summary: str
+    latitude: float | None
+    longitude: float | None
+    has_coordinates: bool
+    related_order_ids: list[UUID]
+    estimated_weight_kg: Decimal | None = None
+
+
+class BatchDispatchMapResponse(BaseModel):
+    """Admin-only dispatch map payload with stored pickup/dropoff coordinates (never live GPS)."""
+
+    batch_id: UUID
+    batch_code: str
+    route_label: str
+    service_area_name: str
+    service_area_district: str
+    service_area_state: str
+    status: DeliveryBatchStatus
+    pickup_stops: list[BatchMapStop]
+    dropoff_stops: list[BatchMapStop]
+    mapped_stops_count: int
+    unmapped_stops_count: int
+    is_live_tracking: bool = False
+    coordinate_source_note: str

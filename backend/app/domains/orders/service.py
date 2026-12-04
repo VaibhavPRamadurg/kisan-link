@@ -362,6 +362,8 @@ def checkout_cart(
         "district": address.district,
         "state": address.state,
         "postal_code": address.postal_code,
+        "latitude": float(address.latitude) if address.latitude is not None else None,
+        "longitude": float(address.longitude) if address.longitude is not None else None,
     }
 
     order = Order(

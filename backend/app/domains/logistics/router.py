@@ -12,6 +12,7 @@ from app.domains.auth.models import User, UserRole
 from app.domains.logistics.models import DeliveryBatchStatus
 from app.domains.logistics.schemas import (
     AssignmentUnassignRequest,
+    BatchDispatchMapResponse,
     BatchOrderCheckRequest,
     BatchStatusUpdateRequest,
     DeliveryAssignmentSummary,
@@ -29,6 +30,7 @@ from app.domains.logistics.service import (
     check_order_batch_eligibility,
     create_delivery_batch,
     create_service_area,
+    get_batch_dispatch_map,
     get_order_delivery_status,
     list_delivery_batches,
     list_service_areas,
@@ -96,6 +98,19 @@ def admin_list_delivery_batches(
 ) -> DeliveryBatchListResponse:
     items = list_delivery_batches(db, status_filter=status_filter)
     return DeliveryBatchListResponse(items=items)
+
+
+@router.get(
+    "/admin/logistics/batches/{batch_id}/map",
+    response_model=BatchDispatchMapResponse,
+    summary="Get stored pickup & dropoff coordinates for a shared-delivery batch (Admin only)",
+)
+def admin_get_batch_dispatch_map(
+    batch_id: UUID,
+    _admin_user: Annotated[User, Depends(require_roles(UserRole.ADMIN))],
+    db: Annotated[Session, Depends(get_db)],
+) -> BatchDispatchMapResponse:
+    return get_batch_dispatch_map(db, batch_id=batch_id)
 
 
 @router.post(
