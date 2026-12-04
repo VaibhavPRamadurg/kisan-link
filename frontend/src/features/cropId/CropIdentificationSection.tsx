@@ -259,9 +259,9 @@ export function CropIdentificationSection() {
               className="mt-0.5 h-4 w-4 accent-field"
             />
             <label htmlFor="crop-id-consent" className="text-xs text-ink">
-              I consent to upload and store this crop image privately under my Kisan Link account
-              for crop identification testing, and I understand that current outputs are demo
-              placeholders and not a verified diagnosis.
+              {isGeminiActive
+                ? 'I consent to upload and store this crop image privately under my Kisan Link account for AI visual crop identification (processed with store=False), and I understand that AI outputs are unverified suggestions and not a certified agronomic diagnosis.'
+                : 'I consent to upload and store this crop image privately under my Kisan Link account for crop identification testing, and I understand that current outputs are demo placeholders and not a verified diagnosis.'}
             </label>
           </div>
         </fieldset>

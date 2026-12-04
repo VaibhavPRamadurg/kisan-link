@@ -118,7 +118,7 @@ def test_default_provider_falls_back_to_unavailable_when_gemini_key_missing(
 ) -> None:
     get_settings.cache_clear()
     monkeypatch.setenv("CROP_ID_PROVIDER_MODE", "gemini_vision")
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "")
     try:
         provider = get_default_crop_provider()
         assert isinstance(provider, UnavailableCropProvider)

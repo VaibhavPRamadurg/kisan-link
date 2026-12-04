@@ -1,5 +1,6 @@
 """Service layer for access-controlled Crop Identification submissions."""
 
+import logging
 from uuid import UUID
 
 from sqlalchemy import and_, or_, select
@@ -22,6 +23,8 @@ from app.domains.crop_id.schemas import (
     CropIdentificationResponse,
 )
 from app.domains.crop_id.validation import validate_crop_image
+
+logger = logging.getLogger("kisan_link.crop_id")
 
 
 def submit_crop_identification(
@@ -60,7 +63,27 @@ def submit_crop_identification(
                 content_type=validated.content_type,
                 original_filename=validated.sanitized_filename,
             )
-        except Exception:
+        except Exception as exc:
+            status_code = getattr(exc, "status_code", None)
+            logger.warning(
+                "Crop identification provider failed (provider=%s, exc=%s, status=%s)",
+                getattr(provider, "provider_name", "unknown"),
+                type(exc).__name__,
+                status_code,
+            )
+            if status_code in (402, 429):
+                err_code = "PROVIDER_QUOTA_OR_BILLING"
+                err_msg = (
+                    "The AI vision provider rejected the request due to billing credits or "
+                    "quota limits. Check your API project billing/tier settings."
+                )
+            elif status_code in (401, 403):
+                err_code = "PROVIDER_AUTH_ERROR"
+                err_msg = "The AI vision provider rejected the configured API key."
+            else:
+                err_code = "PROVIDER_ERROR"
+                err_msg = "The crop identification provider encountered an unexpected error."
+
             result = CropInferenceResult(
                 processing_status=CropIdentificationStatus.FAILED,
                 is_fallback=True,
@@ -69,9 +92,9 @@ def submit_crop_identification(
                 predicted_crop_label=None,
                 confidence_score=None,
                 disclaimer_text=PROVIDER_ERROR_DISCLAIMER,
-                error_code="PROVIDER_ERROR",
-                error_message="The crop identification provider encountered an unexpected error.",
-                metadata={"failed": True},
+                error_code=err_code,
+                error_message=err_msg,
+                metadata={"failed": True, "upstream_status": status_code},
             )
 
         record = CropIdentificationRequest(
