@@ -31,7 +31,11 @@ class Settings(BaseSettings):
 
     upload_storage_dir: str = str(REPO_ROOT / ".local_uploads")
     crop_id_max_bytes: int = 5 * 1024 * 1024
-    crop_id_provider_mode: Literal["demo_fallback", "unavailable"] = "demo_fallback"
+    crop_id_provider_mode: Literal["demo_fallback", "unavailable", "gemini_vision"] = (
+        "demo_fallback"
+    )
+    gemini_api_key: str | None = None
+    gemini_crop_id_model: str = "gemini-4-hydrogen"
 
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":

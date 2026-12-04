@@ -40,6 +40,7 @@ class CropIdentificationStatus(StrEnum):
 
     PENDING = "pending"
     COMPLETED_DEMO = "completed_demo"
+    COMPLETED_AI = "completed_ai"
     UNAVAILABLE = "unavailable"
     FAILED = "failed"
 
