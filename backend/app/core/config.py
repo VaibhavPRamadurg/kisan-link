@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = None
     gemini_crop_id_model: str = "gemini-4-hydrogen"
 
+    data_gov_in_api_key: str | None = None
+    agmarknet_resource_id: str = "9ef84268-d588-465a-a308-a864a43d0070"
+
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":
         if self.app_env == "production":

@@ -184,3 +184,43 @@ class ProductPriceSummaryResponse(BaseModel):
     latest_estimate: PriceObservationResponse | None
     latest_unverified_or_demo: PriceObservationResponse | None
     total_observations: int
+
+
+class AgmarknetStatusResponse(BaseModel):
+    """Reports whether live Agmarknet (data.gov.in) sync is configured (never exposes API key)."""
+
+    is_configured: bool
+    resource_id: str
+    source_name: str
+    attribution_url: str
+
+
+class AgmarknetSyncRequest(BaseModel):
+    """Optional server-side filters when pulling daily mandi prices from data.gov.in."""
+
+    state: str | None = Field(default=None, max_length=120)
+    district: str | None = Field(default=None, max_length=120)
+    commodity: str | None = Field(default=None, max_length=120)
+    limit: int = Field(default=100, ge=1, le=500)
+
+    @field_validator("state", "district", "commodity")
+    @classmethod
+    def clean_optional(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
+class AgmarknetSyncResponse(BaseModel):
+    """Structured audit summary of a live Agmarknet mandi price sync."""
+
+    source_id: UUID
+    source_name: str
+    fetched_records: int
+    matched_records: int
+    inserted_observations: int
+    skipped_duplicates: int
+    skipped_invalid: int
+    unmatched_commodities: list[str]
+    synced_at: datetime

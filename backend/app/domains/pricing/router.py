@@ -6,11 +6,22 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.domains.auth.dependencies import require_roles
 from app.domains.auth.models import User, UserRole
+from app.domains.pricing.agmarknet import (
+    AGMARKNET_ATTRIBUTION_URL,
+    AGMARKNET_SOURCE_NAME,
+    AgmarknetFetcher,
+    get_default_agmarknet_fetcher,
+    sync_agmarknet_observations,
+)
 from app.domains.pricing.models import PriceVerificationStatus
 from app.domains.pricing.schemas import (
+    AgmarknetStatusResponse,
+    AgmarknetSyncRequest,
+    AgmarknetSyncResponse,
     PriceObservationCreateRequest,
     PriceObservationListResponse,
     PriceObservationResponse,
@@ -143,3 +154,39 @@ def admin_create_price_observation(
     db: Annotated[Session, Depends(get_db)],
 ) -> PriceObservationResponse:
     return create_price_observation(db, actor=admin_user, payload=payload)
+
+
+def get_agmarknet_fetcher() -> AgmarknetFetcher:
+    """FastAPI dependency returning the live Agmarknet fetcher (overridable in tests)."""
+    return get_default_agmarknet_fetcher()
+
+
+@router.get(
+    "/admin/pricing/agmarknet-status",
+    response_model=AgmarknetStatusResponse,
+    summary="Check whether official Agmarknet (data.gov.in) sync is configured (Admin only)",
+)
+def admin_get_agmarknet_status(
+    _admin_user: Annotated[User, Depends(require_roles(UserRole.ADMIN))],
+) -> AgmarknetStatusResponse:
+    settings = get_settings()
+    return AgmarknetStatusResponse(
+        is_configured=bool((settings.data_gov_in_api_key or "").strip()),
+        resource_id=settings.agmarknet_resource_id,
+        source_name=AGMARKNET_SOURCE_NAME,
+        attribution_url=AGMARKNET_ATTRIBUTION_URL,
+    )
+
+
+@router.post(
+    "/admin/pricing/sync-agmarknet",
+    response_model=AgmarknetSyncResponse,
+    summary="Sync daily verified mandi prices from Agmarknet / data.gov.in (Admin only, audited)",
+)
+def admin_sync_agmarknet(
+    payload: AgmarknetSyncRequest,
+    admin_user: Annotated[User, Depends(require_roles(UserRole.ADMIN))],
+    db: Annotated[Session, Depends(get_db)],
+    fetcher: Annotated[AgmarknetFetcher, Depends(get_agmarknet_fetcher)],
+) -> AgmarknetSyncResponse:
+    return sync_agmarknet_observations(db, actor=admin_user, payload=payload, fetcher=fetcher)

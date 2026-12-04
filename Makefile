@@ -1,4 +1,4 @@
-.PHONY: api web check backend-check frontend-check migrate seed-dev
+.PHONY: api web check backend-check frontend-check migrate seed-dev sync-mandi
 
 PY := .venv/bin
 
@@ -13,6 +13,9 @@ migrate:
 
 seed-dev:
 	cd backend && ../$(PY)/python -m app.scripts.seed_dev
+
+sync-mandi:
+	cd backend && ../$(PY)/python -m app.scripts.sync_agmarknet
 
 backend-check:
 	cd backend && ../$(PY)/ruff check . && ../$(PY)/ruff format --check . && ../$(PY)/mypy app && ../$(PY)/pytest
