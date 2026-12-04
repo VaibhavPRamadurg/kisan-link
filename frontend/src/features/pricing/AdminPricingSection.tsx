@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client'
 import { listProducts } from '../listings/api'
 import { formatMoneyMinor, parseMajorToMinor, PRODUCE_UNITS } from '../listings/format'
 import type { ProduceUnit, Product } from '../listings/types'
+import { AgmarknetSyncPanel } from './AgmarknetSyncPanel'
 import {
   createAdminPriceObservation,
   createAdminPriceSource,
@@ -244,7 +245,15 @@ export function AdminPricingSection() {
       ) : null}
 
       {!loading ? (
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <>
+          <AgmarknetSyncPanel
+            onSynced={() => {
+              void listAdminPriceSources(false)
+                .then((res) => setSources(res.items))
+                .catch(() => {})
+            }}
+          />
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <form
             aria-labelledby="create-price-source-heading"
             onSubmit={handleCreateSource}
@@ -699,6 +708,7 @@ export function AdminPricingSection() {
             </button>
           </form>
         </div>
+        </>
       ) : null}
 
       {recentObservations.length > 0 ? (

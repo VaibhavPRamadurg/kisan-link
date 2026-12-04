@@ -1,6 +1,9 @@
 import { requestJson } from '../../api/client'
 import type { ProduceUnit } from '../listings/types'
 import type {
+  AgmarknetStatus,
+  AgmarknetSyncPayload,
+  AgmarknetSyncSummary,
   PriceObservation,
   PriceObservationCreatePayload,
   PriceObservationListResponse,
@@ -74,6 +77,22 @@ export async function createAdminPriceObservation(
   payload: PriceObservationCreatePayload,
 ): Promise<PriceObservation> {
   return requestJson<PriceObservation>('/api/v1/admin/price-observations', {
+    method: 'POST',
+    body: payload,
+    auth: true,
+  })
+}
+
+export function fetchAgmarknetStatus(): Promise<AgmarknetStatus> {
+  return requestJson<AgmarknetStatus>('/api/v1/admin/pricing/agmarknet-status', {
+    auth: true,
+  })
+}
+
+export function syncAgmarknetPrices(
+  payload: AgmarknetSyncPayload,
+): Promise<AgmarknetSyncSummary> {
+  return requestJson<AgmarknetSyncSummary>('/api/v1/admin/pricing/sync-agmarknet', {
     method: 'POST',
     body: payload,
     auth: true,

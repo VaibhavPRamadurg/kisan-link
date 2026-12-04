@@ -88,6 +88,23 @@ export function PriceObservationCard({
         </div>
       ) : null}
 
+      {observation.input_summary &&
+      typeof observation.input_summary.min_price_inr_qtl === 'string' &&
+      typeof observation.input_summary.max_price_inr_qtl === 'string' ? (
+        <div className="mt-3 rounded-md border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-950">
+          <p className="font-semibold">
+            Agmarknet wholesale range: ₹{observation.input_summary.min_price_inr_qtl} – ₹
+            {observation.input_summary.max_price_inr_qtl} / quintal
+            {typeof observation.input_summary.variety === 'string'
+              ? ` · Variety: ${observation.input_summary.variety}`
+              : ''}
+            {typeof observation.input_summary.grade === 'string'
+              ? ` · Grade: ${observation.input_summary.grade}`
+              : ''}
+          </p>
+        </div>
+      ) : null}
+
       {observation.notes ? <p className="mt-2 text-xs text-muted">{observation.notes}</p> : null}
     </article>
   )

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { FarmerMandiPriceHelper } from '../pricing/FarmerMandiPriceHelper'
 import {
   createFarmerListing,
   listFarmerListings,
@@ -378,6 +379,14 @@ export function FarmerListingsSection() {
                 ))}
               </select>
             </div>
+
+            {form.productId ? (
+              <FarmerMandiPriceHelper
+                productId={form.productId}
+                unit={form.unit}
+                onApplyPrice={(major) => setForm((prev) => ({ ...prev, priceMajor: major }))}
+              />
+            ) : null}
 
             <div>
               <label htmlFor="listing-qty" className="block text-sm font-medium text-ink">

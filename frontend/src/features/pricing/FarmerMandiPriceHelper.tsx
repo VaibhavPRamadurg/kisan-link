@@ -1,0 +1,130 @@
+import { useEffect, useState } from 'react'
+
+import { formatMoneyMinor } from '../listings/format'
+import type { ProduceUnit } from '../listings/types'
+import { getProductPriceSummary } from './api'
+import { formatObservedTimestamp } from './format'
+import type { ProductPriceSummary } from './types'
+
+interface FarmerMandiPriceHelperProps {
+  productId: string
+  unit: ProduceUnit
+  onApplyPrice: (majorAmount: string) => void
+}
+
+export function FarmerMandiPriceHelper({
+  productId,
+  unit,
+  onApplyPrice,
+}: FarmerMandiPriceHelperProps) {
+  const [summary, setSummary] = useState<ProductPriceSummary | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!productId) {
+      return
+    }
+    let active = true
+    void Promise.resolve()
+      .then(() => {
+        if (active) setLoading(true)
+        return getProductPriceSummary(productId, { display_unit: unit })
+      })
+      .then((res) => {
+        if (active) setSummary(res)
+      })
+      .catch(() => {
+        if (active) setSummary(null)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [productId, unit])
+
+  if (!productId) {
+    return null
+  }
+
+  if (loading) {
+    return (
+      <div className="sm:col-span-2 rounded-md border border-line bg-card px-3 py-2 text-xs text-muted">
+        Checking mandi price reference for this crop…
+      </div>
+    )
+  }
+
+  const verified = summary?.latest_verified
+  const fallbackObs = summary?.latest_estimate ?? summary?.latest_unverified_or_demo
+
+  if (!verified && !fallbackObs) {
+    return (
+      <div className="sm:col-span-2 rounded-md border border-dashed border-line bg-card px-3 py-2 text-xs text-muted">
+        No mandi price observations recorded for this crop yet. Enter your asking price manually.
+      </div>
+    )
+  }
+
+  const obs = verified ?? fallbackObs
+  if (!obs) {
+    return null
+  }
+
+  const effectiveMinor =
+    obs.display_unit === unit && obs.display_price_minor !== null
+      ? obs.display_price_minor
+      : obs.unit === unit
+        ? obs.price_minor
+        : null
+
+  const effectiveMajor = effectiveMinor !== null ? (effectiveMinor / 100).toFixed(2) : null
+  const minQtl =
+    obs.input_summary && typeof obs.input_summary.min_price_inr_qtl === 'string'
+      ? obs.input_summary.min_price_inr_qtl
+      : null
+  const maxQtl =
+    obs.input_summary && typeof obs.input_summary.max_price_inr_qtl === 'string'
+      ? obs.input_summary.max_price_inr_qtl
+      : null
+
+  return (
+    <div
+      className={`sm:col-span-2 rounded-md border px-3.5 py-2.5 text-xs ${
+        verified
+          ? 'border-emerald-300 bg-emerald-50/70 text-emerald-950'
+          : 'border-amber-300 bg-amber-50/70 text-amber-950'
+      }`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="font-semibold">
+            {verified
+              ? `Verified Mandi Reference · ${obs.market_name} (${obs.district}, ${obs.state})`
+              : `Reference Price (${obs.verification_status.toUpperCase()} — not verified) · ${obs.market_name}`}
+          </p>
+          <p className="mt-0.5">
+            Modal:{' '}
+            <span className="font-semibold">
+              {effectiveMinor !== null
+                ? `${formatMoneyMinor(effectiveMinor, obs.currency)} / ${unit}`
+                : `${formatMoneyMinor(obs.price_minor, obs.currency)} / ${obs.unit}`}
+            </span>
+            {minQtl && maxQtl ? ` · Mandi range: ₹${minQtl}–₹${maxQtl}/quintal` : ''} · Source:{' '}
+            {obs.source_name} ({formatObservedTimestamp(obs.observed_at)})
+          </p>
+        </div>
+        {effectiveMajor ? (
+          <button
+            type="button"
+            onClick={() => onApplyPrice(effectiveMajor)}
+            className="rounded-md border border-field bg-card px-2.5 py-1 text-xs font-semibold text-field-dark hover:bg-field/10"
+          >
+            Use ₹{effectiveMajor}/{unit}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  )
+}

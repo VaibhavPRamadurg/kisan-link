@@ -94,3 +94,29 @@ export interface PriceObservationCreatePayload {
   input_summary?: Record<string, unknown>
   notes?: string
 }
+
+export interface AgmarknetStatus {
+  is_configured: boolean
+  resource_id: string
+  source_name: string
+  attribution_url: string
+}
+
+export interface AgmarknetSyncPayload {
+  state?: string
+  district?: string
+  commodity?: string
+  limit?: number
+}
+
+export interface AgmarknetSyncSummary {
+  source_id: string
+  source_name: string
+  fetched_records: number
+  matched_records: number
+  inserted_observations: number
+  skipped_duplicates: number
+  skipped_invalid: number
+  unmatched_commodities: string[]
+  synced_at: string
+}
