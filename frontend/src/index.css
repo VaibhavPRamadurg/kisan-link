@@ -24,3 +24,8 @@ body {
   outline: 2px solid var(--color-field);
   outline-offset: 3px;
 }
+
+.kisan-map-pin {
+  background: transparent;
+  border: none;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
 import { ApiError } from '../../api/client'
+import { LocationPickerMap } from '../maps/LocationPickerMap'
 import { createMyAddress, deleteMyAddress, fetchMyAddresses, updateMyAddress } from './api'
 import type { Address } from './types'
 
@@ -131,8 +132,9 @@ export function AddressBookSection() {
         Saved addresses
       </h3>
       <p className="mt-1 text-sm text-muted">
-        Used for farm pickup or consumer delivery. Optional coordinates prepare for Phase 6
-        shared-delivery proximity — exact farm coordinates are never exposed publicly to consumers.
+        Used for farm pickup or consumer delivery. Optional map coordinates support admin
+        shared-delivery coordination — exact farm coordinates are never exposed publicly to
+        consumers.
       </p>
 
       {loading ? (
@@ -325,6 +327,17 @@ export function AddressBookSection() {
               />
               Set as default address
             </label>
+          </div>
+
+          <div className="sm:col-span-2">
+            <LocationPickerMap
+              latitude={form.latitude}
+              longitude={form.longitude}
+              onSelect={(lat, lng) =>
+                setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))
+              }
+              onClear={() => setForm((prev) => ({ ...prev, latitude: '', longitude: '' }))}
+            />
           </div>
 
           <div>
