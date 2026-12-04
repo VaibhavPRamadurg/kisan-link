@@ -76,3 +76,31 @@ export interface OrderDeliveryStatus {
   status_notes: string | null
   updated_at: string | null
 }
+
+export interface BatchMapStop {
+  stop_type: 'pickup' | 'dropoff'
+  stop_id: string
+  label: string
+  area_summary: string
+  latitude: number | null
+  longitude: number | null
+  has_coordinates: boolean
+  related_order_ids: string[]
+  estimated_weight_kg: string | null
+}
+
+export interface BatchDispatchMap {
+  batch_id: string
+  batch_code: string
+  route_label: string
+  service_area_name: string
+  service_area_district: string
+  service_area_state: string
+  status: DeliveryBatchStatus
+  pickup_stops: BatchMapStop[]
+  dropoff_stops: BatchMapStop[]
+  mapped_stops_count: number
+  unmapped_stops_count: number
+  is_live_tracking: boolean
+  coordinate_source_note: string
+}

@@ -1,5 +1,6 @@
 import { requestJson } from '../../api/client'
 import type {
+  BatchDispatchMap,
   DeliveryAssignmentSummary,
   DeliveryBatch,
   DeliveryBatchStatus,
@@ -104,6 +105,13 @@ export function unassignOrderAssignment(
 export function fetchOrderDeliveryStatus(orderId: string): Promise<OrderDeliveryStatus> {
   return requestJson<OrderDeliveryStatus>(
     `/api/v1/orders/${encodeURIComponent(orderId)}/delivery`,
+    { auth: true },
+  )
+}
+
+export function fetchAdminBatchDispatchMap(batchId: string): Promise<BatchDispatchMap> {
+  return requestJson<BatchDispatchMap>(
+    `/api/v1/admin/logistics/batches/${encodeURIComponent(batchId)}/map`,
     { auth: true },
   )
 }

@@ -12,6 +12,7 @@ import {
   unassignOrderAssignment,
   updateDeliveryBatchStatus,
 } from './api'
+import { DispatchBatchMap } from './DispatchBatchMap'
 import { BATCH_STATUS_BADGES, formatDeliveryWindow, HANDLING_LABELS } from './format'
 import type { DeliveryBatch, HandlingRequirement, ServiceArea } from './types'
 
@@ -31,6 +32,7 @@ export function AdminLogisticsSection() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const [openMapBatchId, setOpenMapBatchId] = useState<string | null>(null)
 
   // Service area form
   const [areaSlug, setAreaSlug] = useState('')
@@ -635,6 +637,16 @@ export function AdminLogisticsSection() {
                     ) : null}
 
                     <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        aria-expanded={openMapBatchId === batch.id}
+                        onClick={() =>
+                          setOpenMapBatchId((prev) => (prev === batch.id ? null : batch.id))
+                        }
+                        className="rounded border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink hover:bg-line/30"
+                      >
+                        {openMapBatchId === batch.id ? 'Hide dispatch map' : 'View dispatch map'}
+                      </button>
                       {batch.status === 'assigned' ? (
                         <button
                           type="button"
@@ -666,6 +678,13 @@ export function AdminLogisticsSection() {
                         </button>
                       ) : null}
                     </div>
+
+                    {openMapBatchId === batch.id ? (
+                      <DispatchBatchMap
+                        key={`${batch.id}-${batch.assigned_orders_count}`}
+                        batchId={batch.id}
+                      />
+                    ) : null}
                   </article>
                 )
               })
