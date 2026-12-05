@@ -1,3 +1,18 @@
+import {
+  BarChart3,
+  Bell,
+  Camera,
+  CheckSquare,
+  LayoutGrid,
+  MapPin,
+  Package,
+  ShoppingBag,
+  Sprout,
+  TrendingUp,
+  Truck,
+} from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+
 import { AdminAnalyticsAndAuditSection } from '../analytics/AdminAnalyticsAndAuditSection'
 import { FarmerAnalyticsSection } from '../analytics/FarmerAnalyticsSection'
 import type { UserRole } from '../auth/types'
@@ -14,116 +29,178 @@ import { FarmerOrdersSection } from '../orders/FarmerOrdersSection'
 import { AdminPricingSection } from '../pricing/AdminPricingSection'
 import { MarketPricesSection } from '../pricing/MarketPricesSection'
 
+interface TabDef {
+  id: string
+  label: string
+  icon: typeof Sprout
+}
+
 interface WorkspaceConfig {
   heading: string
   summary: string
-  upcoming: string[]
+  defaultTab: string
+  tabs: TabDef[]
 }
 
 const WORKSPACES: Record<UserRole, WorkspaceConfig> = {
   farmer: {
-    heading: 'Farmer workspace',
+    heading: 'Farmer Portal',
     summary:
-      'Manage your farm profile, publish produce listings, inspect provenance-backed market prices, try crop identification, and coordinate feasible shared delivery.',
-    upcoming: [
-      'Farm profile & geo-ready pickup addresses (Phase 1.4)',
-      'Produce catalog & listing management (Phase 2)',
-      'Market price intelligence with provenance (Phase 3)',
-      'Crop identification demo foundation (Phase 4)',
-      'Incoming sales & shared-delivery map (Phases 5–6)',
+      'Publish produce with verified Agmarknet mandi benchmarks, fulfill consumer orders, and test AI crop identification.',
+    defaultTab: 'listings',
+    tabs: [
+      { id: 'listings', label: 'Listings & Overview', icon: Sprout },
+      { id: 'prices', label: 'Live Mandi Prices', icon: TrendingUp },
+      { id: 'orders', label: 'Incoming Orders', icon: Package },
+      { id: 'crop-id', label: 'Crop AI Scanner', icon: Camera },
+      { id: 'inbox', label: 'Inbox', icon: Bell },
+      { id: 'all', label: 'All Views', icon: LayoutGrid },
     ],
   },
   consumer: {
-    heading: 'Consumer workspace',
+    heading: 'Consumer Marketplace',
     summary:
-      'Discover approved produce from local farmers, inspect honest price context, place orders with simulated payment, and track eligible delivery batches.',
-    upcoming: [
-      'Profile & delivery address book (Phase 1.4)',
-      'Browse approved produce listings (Phase 2)',
-      'Transparent market price provenance (Phase 3)',
-      'Cart, checkout & simulated payments (Phase 5)',
-      'Delivery eligibility & tracking (Phase 6)',
+      'Browse admin-approved local produce, compare against real Agmarknet mandi rates, and track orders & shared delivery.',
+    defaultTab: 'catalog',
+    tabs: [
+      { id: 'catalog', label: 'Browse Produce', icon: ShoppingBag },
+      { id: 'orders', label: 'Cart & Orders', icon: Package },
+      { id: 'prices', label: 'Live Mandi Prices', icon: TrendingUp },
+      { id: 'inbox', label: 'Inbox', icon: Bell },
+      { id: 'all', label: 'All Views', icon: LayoutGrid },
     ],
   },
   admin: {
-    heading: 'Administrator operations',
+    heading: 'Administrator Operations',
     summary:
-      'Oversee user verification, listing moderation, verified price observations, shared-delivery batch assignment, and immutable audit logs.',
-    upcoming: [
-      'Audited user profile overrides (Phase 1.4)',
-      'Listing moderation queue (Phase 2)',
-      'Audited market price ingestion (Phase 3)',
-      'Service areas, dispatch map & batch assignment (Phase 6)',
-      'Audit search & aggregate analytics (Phase 7)',
+      'Sync daily Agmarknet mandi prices, moderate listings, coordinate OpenStreetMap shared delivery, and review immutable audit trails.',
+    defaultTab: 'overview',
+    tabs: [
+      { id: 'overview', label: 'Analytics & Audit', icon: BarChart3 },
+      { id: 'moderation', label: 'Moderation', icon: CheckSquare },
+      { id: 'pricing', label: 'Mandi Prices & Sync', icon: TrendingUp },
+      { id: 'logistics', label: 'Delivery & Map', icon: Truck },
+      { id: 'orders', label: 'Orders', icon: Package },
+      { id: 'inbox', label: 'Inbox', icon: Bell },
+      { id: 'all', label: 'All Views', icon: LayoutGrid },
     ],
   },
 }
 
 export function RoleWorkspacePage({ role }: { role: UserRole }) {
   const { user } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
   const config = WORKSPACES[role]
+
+  const requestedTab = searchParams.get('tab')
+  const validTabIds = new Set(config.tabs.map((t) => t.id))
+  const activeTab =
+    requestedTab && validTabIds.has(requestedTab) ? requestedTab : config.defaultTab
+
+  function selectTab(tabId: string) {
+    setSearchParams({ tab: tabId }, { replace: true })
+  }
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="workspace-heading" className="rounded-lg border border-line bg-card p-6">
-        <p className="text-xs font-semibold tracking-wide text-field uppercase">{role} portal</p>
-        <h2 id="workspace-heading" className="mt-1 text-2xl font-semibold tracking-tight">
-          {config.heading}
-        </h2>
-        <p className="mt-2 text-sm text-muted">{config.summary}</p>
-        {user ? (
-          <p className="mt-4 rounded-md bg-paper px-3 py-2 text-sm text-ink">
-            Signed in as <span className="font-semibold">{user.full_name}</span> ({user.email})
-          </p>
+      {/* Role Header Card */}
+      <section
+        aria-labelledby="workspace-heading"
+        className="rounded-2xl border border-line bg-card p-6 shadow-xs"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-field/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-field-dark">
+              {role} portal
+            </span>
+            <h1 id="workspace-heading" className="mt-2 text-2xl font-bold tracking-tight text-ink">
+              {config.heading}
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm text-muted">{config.summary}</p>
+          </div>
+
+          {user ? (
+            <div className="flex flex-col items-start gap-2 rounded-xl border border-line bg-paper px-4 py-3 text-xs sm:items-end">
+              <p className="font-semibold text-ink">{user.full_name}</p>
+              <p className="text-muted">{user.email}</p>
+              <Link
+                to="/profile"
+                className="inline-flex items-center gap-1 font-semibold text-field hover:underline"
+              >
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                Manage profile &amp; map pin
+              </Link>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Accessible Role Tabs */}
+        <div
+          role="tablist"
+          aria-label={`${config.heading} sections`}
+          className="mt-5 flex flex-wrap gap-1.5 border-t border-line pt-4"
+        >
+          {config.tabs.map((tab) => {
+            const Icon = tab.icon
+            const isSelected = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => selectTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                  isSelected
+                    ? 'bg-field text-white shadow-xs'
+                    : 'bg-paper text-ink/80 hover:bg-line/50 hover:text-ink'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* Active Role Tab Panel */}
+      <div role="tabpanel" className="flex flex-col gap-6">
+        {role === 'farmer' ? (
+          <>
+            {(activeTab === 'listings' || activeTab === 'all') && (
+              <>
+                <FarmerAnalyticsSection />
+                <FarmerListingsSection />
+              </>
+            )}
+            {(activeTab === 'prices' || activeTab === 'all') && <MarketPricesSection />}
+            {(activeTab === 'orders' || activeTab === 'all') && <FarmerOrdersSection />}
+            {(activeTab === 'crop-id' || activeTab === 'all') && <CropIdentificationSection />}
+            {(activeTab === 'inbox' || activeTab === 'all') && <NotificationsInboxSection />}
+          </>
         ) : null}
-      </section>
 
-      <NotificationsInboxSection />
+        {role === 'consumer' ? (
+          <>
+            {(activeTab === 'catalog' || activeTab === 'all') && <ConsumerCatalogSection />}
+            {(activeTab === 'orders' || activeTab === 'all') && <ConsumerOrdersSection />}
+            {(activeTab === 'prices' || activeTab === 'all') && <MarketPricesSection />}
+            {(activeTab === 'inbox' || activeTab === 'all') && <NotificationsInboxSection />}
+          </>
+        ) : null}
 
-      {role === 'farmer' ? (
-        <>
-          <FarmerAnalyticsSection />
-          <FarmerListingsSection />
-          <FarmerOrdersSection />
-          <MarketPricesSection />
-          <CropIdentificationSection />
-        </>
-      ) : null}
-      {role === 'consumer' ? (
-        <>
-          <ConsumerOrdersSection />
-          <ConsumerCatalogSection />
-          <MarketPricesSection />
-        </>
-      ) : null}
-      {role === 'admin' ? (
-        <>
-          <AdminAnalyticsAndAuditSection />
-          <AdminModerationSection />
-          <AdminOrdersSection />
-          <AdminLogisticsSection />
-          <AdminPricingSection />
-        </>
-      ) : null}
-
-      <section aria-labelledby="upcoming-heading" className="rounded-lg border border-line bg-card p-6">
-        <h3 id="upcoming-heading" className="text-lg font-semibold">
-          Included Release 1 modules for this role
-        </h3>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {config.upcoming.map((item) => (
-            <li key={item} className="rounded-md bg-paper px-3 py-2 text-sm">
-              {item}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-xs text-muted">
-          Core Release 1 modules (Phases 1–7) and Leaflet + OpenStreetMap pin-drop / admin dispatch
-          maps (Phase 9A) are active above. External live market feeds, real payment gateways,
-          external messaging, live GPS vehicle tracking, and trained AI models remain disabled
-          pending explicit approval.
-        </p>
-      </section>
+        {role === 'admin' ? (
+          <>
+            {(activeTab === 'overview' || activeTab === 'all') && <AdminAnalyticsAndAuditSection />}
+            {(activeTab === 'moderation' || activeTab === 'all') && <AdminModerationSection />}
+            {(activeTab === 'pricing' || activeTab === 'all') && <AdminPricingSection />}
+            {(activeTab === 'logistics' || activeTab === 'all') && <AdminLogisticsSection />}
+            {(activeTab === 'orders' || activeTab === 'all') && <AdminOrdersSection />}
+            {(activeTab === 'inbox' || activeTab === 'all') && <NotificationsInboxSection />}
+          </>
+        ) : null}
+      </div>
     </div>
   )
 }

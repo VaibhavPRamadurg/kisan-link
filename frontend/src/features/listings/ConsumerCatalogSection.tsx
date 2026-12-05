@@ -230,19 +230,27 @@ export function ConsumerCatalogSection() {
               {listings.map((listing) => (
                 <article
                   key={listing.id}
-                  className="flex flex-col justify-between rounded-lg border border-line bg-paper p-4"
+                  className="flex flex-col justify-between rounded-xl border border-line bg-paper/60 p-4 transition hover:border-field/40 hover:bg-card hover:shadow-sm"
                 >
                   <div>
-                    <p className="text-xs font-medium text-muted">
-                      {listing.product_category} · {listing.product_name}
-                    </p>
-                    <h4 className="mt-1 text-base font-semibold text-ink">{listing.title}</h4>
-                    <p className="mt-2 text-lg font-semibold text-field-dark">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full bg-field/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-field-dark">
+                        {listing.product_category}
+                      </span>
+                      {listing.quality_grade ? (
+                        <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[11px] font-medium text-muted">
+                          Grade {listing.quality_grade}
+                        </span>
+                      ) : null}
+                    </div>
+                    <h4 className="mt-2 text-base font-bold text-ink">{listing.title}</h4>
+                    <p className="mt-0.5 text-xs text-muted">{listing.product_name}</p>
+                    <p className="mt-3 text-xl font-bold text-field-dark">
                       {formatMoneyMinor(listing.price_minor, listing.currency)}{' '}
                       <span className="text-xs font-normal text-muted">/ {listing.unit}</span>
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      Available: {listing.available_quantity} {listing.unit}
+                      Available: <span className="font-medium text-ink">{listing.available_quantity} {listing.unit}</span>
                     </p>
                     <p className="mt-1 text-xs text-muted">
                       Seller: <span className="font-medium text-ink">{listing.farmer_display_name}</span>
@@ -253,9 +261,9 @@ export function ConsumerCatalogSection() {
                   <div className="mt-4">
                     <Link
                       to={`/listings/${listing.id}`}
-                      className="inline-block w-full rounded-md border border-line bg-card px-3 py-2 text-center text-sm font-medium text-ink hover:bg-line/40"
+                      className="inline-block w-full rounded-lg bg-field px-3 py-2 text-center text-sm font-semibold text-white transition hover:bg-field-dark"
                     >
-                      View details
+                      View details &amp; order
                     </Link>
                   </div>
                 </article>

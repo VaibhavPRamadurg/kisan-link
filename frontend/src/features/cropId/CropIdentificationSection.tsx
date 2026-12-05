@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
 import {
@@ -369,6 +370,17 @@ export function CropIdentificationSection() {
                   <p className="mt-2 rounded border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-xs text-amber-950">
                     {rec.disclaimer_text}
                   </p>
+
+                  {rec.processing_status === 'completed_ai' && rec.predicted_crop_label ? (
+                    <div className="mt-2.5 flex justify-end">
+                      <Link
+                        to="/farmer?tab=listings"
+                        className="inline-flex items-center rounded-md border border-field/40 bg-card px-3 py-1 text-xs font-semibold text-field-dark hover:bg-field hover:text-white"
+                      >
+                        List this crop in Marketplace →
+                      </Link>
+                    </div>
+                  ) : null}
                 </article>
               )
             })}
