@@ -12,31 +12,35 @@ import { Link, NavLink } from 'react-router-dom'
 import { getHomePathForRole } from '../features/auth/roleHome'
 import type { UserRole } from '../features/auth/types'
 import { useAuth } from '../features/auth/useAuth'
+import { LanguageSwitcher } from '../features/i18n/LanguageSwitcher'
+import type { TranslationKey } from '../features/i18n/translations/en'
+import { useLanguage } from '../features/i18n/useLanguage'
 
 interface NavItem {
   to: string
-  label: string
+  labelKey: TranslationKey
   icon: typeof Store
 }
 
 function getNavItems(role: UserRole): NavItem[] {
-  const workspaceLabel =
+  const workspaceKey: TranslationKey =
     role === 'farmer'
-      ? 'Farmer Portal'
+      ? 'nav.farmerPortal'
       : role === 'consumer'
-        ? 'Consumer Portal'
-        : 'Admin Operations'
+        ? 'nav.consumerPortal'
+        : 'nav.adminPortal'
 
   return [
-    { to: '/', label: 'Marketplace', icon: Store },
-    { to: getHomePathForRole(role), label: workspaceLabel, icon: LayoutDashboard },
-    { to: '/profile', label: 'Profile', icon: UserIcon },
-    { to: '/status', label: 'Status', icon: Activity },
+    { to: '/', labelKey: 'nav.marketplace', icon: Store },
+    { to: getHomePathForRole(role), labelKey: workspaceKey, icon: LayoutDashboard },
+    { to: '/profile', labelKey: 'nav.profile', icon: UserIcon },
+    { to: '/status', labelKey: 'nav.status', icon: Activity },
   ]
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user, logout } = useAuth()
+  const { t, translateRole } = useLanguage()
   const navItems = user ? getNavItems(user.role) : []
 
   return (
@@ -45,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-field focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
       >
-        Skip to main content
+        {t('nav.skipToMain')}
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line bg-card/95 backdrop-blur-md">
@@ -55,9 +59,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Sprout className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <span className="block text-base font-bold tracking-tight text-ink">Kisan Link</span>
+              <span className="block text-base font-bold tracking-tight text-ink">
+                {t('brand.name')}
+              </span>
               <span className="block text-[11px] font-medium text-muted">
-                Direct Farm Marketplace &amp; Mandi Intelligence
+                {t('brand.tagline')}
               </span>
             </div>
           </Link>
@@ -66,6 +72,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Primary navigation"
             className="flex flex-wrap items-center gap-1.5 text-sm"
           >
+            <LanguageSwitcher />
+
             {status === 'authenticated' && user ? (
               <>
                 {navItems.map((item) => {
@@ -84,12 +92,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                       }
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />
-                      {item.label}
+                      {t(item.labelKey)}
                     </NavLink>
                   )
                 })}
                 <span className="ml-1 rounded-full border border-field/25 bg-field/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-field-dark">
-                  {user.role}
+                  {translateRole(user.role)}
                 </span>
                 <button
                   type="button"
@@ -97,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 font-medium text-ink transition hover:bg-paper"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  Sign out
+                  {t('nav.signOut')}
                 </button>
               </>
             ) : (
@@ -112,7 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   }
                 >
                   <Store className="h-4 w-4" aria-hidden="true" />
-                  Marketplace
+                  {t('nav.marketplace')}
                 </NavLink>
                 <NavLink
                   to="/status"
@@ -123,19 +131,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                   }
                 >
                   <Activity className="h-4 w-4" aria-hidden="true" />
-                  Status
+                  {t('nav.status')}
                 </NavLink>
                 <Link
                   to="/login"
                   className="rounded-lg px-3 py-1.5 font-medium text-ink transition hover:bg-paper hover:text-field"
                 >
-                  Sign in
+                  {t('nav.signIn')}
                 </Link>
                 <Link
                   to="/register"
                   className="rounded-lg bg-field px-3.5 py-1.5 font-semibold text-white shadow-sm transition hover:bg-field-dark"
                 >
-                  Get started
+                  {t('nav.getStarted')}
                 </Link>
               </>
             )}
@@ -153,12 +161,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-line bg-card/60">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-muted">
-          <p>
-            Kisan Link — Verified Agmarknet mandi intelligence, OpenStreetMap shared logistics, and
-            clearly labelled simulated checkout.
-          </p>
+          <p>{t('footer.summary')}</p>
           <Link to="/status" className="font-medium text-field hover:underline">
-            System health &amp; truthfulness disclosures
+            {t('footer.statusLink')}
           </Link>
         </div>
       </footer>

@@ -2,12 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { getHomePathForRole } from './roleHome'
 import { useAuth } from './useAuth'
 import type { SelfRegisterRole } from './types'
 
 export function RegisterPage() {
   const { register } = useAuth()
+  const { t, translateRole } = useLanguage()
   const navigate = useNavigate()
 
   const [fullName, setFullName] = useState('')
@@ -61,11 +63,9 @@ export function RegisterPage() {
       className="mx-auto w-full max-w-md rounded-lg border border-line bg-card p-6"
     >
       <h2 id="register-heading" className="text-2xl font-semibold tracking-tight">
-        Create your account
+        {t('auth.registerHeading')}
       </h2>
-      <p className="mt-1 text-sm text-muted">
-        Register as a farmer or consumer. Administrator accounts cannot self-register.
-      </p>
+      <p className="mt-1 text-sm text-muted">{t('auth.registerSubtitle')}</p>
 
       {errorMessage ? (
         <div
@@ -78,12 +78,12 @@ export function RegisterPage() {
 
       <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4" noValidate>
         <fieldset>
-          <legend className="text-sm font-medium">Account role</legend>
+          <legend className="text-sm font-medium">{t('auth.accountRole')}</legend>
           <div className="mt-2 grid grid-cols-2 gap-3">
             {(['farmer', 'consumer'] as const).map((option) => (
               <label
                 key={option}
-                className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium capitalize ${
+                className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
                   role === option
                     ? 'border-field bg-field/10 text-field-dark'
                     : 'border-line bg-paper text-ink'
@@ -96,7 +96,7 @@ export function RegisterPage() {
                   checked={role === option}
                   onChange={() => setRole(option)}
                 />
-                {option}
+                {translateRole(option)}
               </label>
             ))}
           </div>
@@ -104,7 +104,7 @@ export function RegisterPage() {
 
         <div>
           <label htmlFor="register-name" className="block text-sm font-medium">
-            Full name
+            {t('auth.fullName')}
           </label>
           <input
             id="register-name"
@@ -119,7 +119,7 @@ export function RegisterPage() {
 
         <div>
           <label htmlFor="register-email" className="block text-sm font-medium">
-            Email address
+            {t('auth.email')}
           </label>
           <input
             id="register-email"
@@ -134,7 +134,7 @@ export function RegisterPage() {
 
         <div>
           <label htmlFor="register-password" className="block text-sm font-medium">
-            Password
+            {t('auth.password')}
           </label>
           <input
             id="register-password"
@@ -146,7 +146,7 @@ export function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
             className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
           />
-          <p className="mt-1 text-xs text-muted">At least 8 characters.</p>
+          <p className="mt-1 text-xs text-muted">{t('auth.passwordHint')}</p>
         </div>
 
         <button
@@ -154,14 +154,14 @@ export function RegisterPage() {
           disabled={submitting}
           className="mt-1 rounded-md bg-field px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-field-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {submitting ? 'Creating account...' : 'Create account'}
+          {submitting ? t('auth.creatingAccount') : t('status.createAccount')}
         </button>
       </form>
 
       <p className="mt-5 text-sm text-muted">
-        Already have an account?{' '}
+        {t('auth.alreadyHaveAccount')}{' '}
         <Link to="/login" className="font-semibold text-field underline">
-          Sign in
+          {t('nav.signIn')}
         </Link>
       </p>
     </section>

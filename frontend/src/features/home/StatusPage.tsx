@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { HealthPanel } from '../../components/HealthPanel'
 import { getHomePathForRole } from '../auth/roleHome'
 import { useAuth } from '../auth/useAuth'
+import { useLanguage } from '../i18n/useLanguage'
 
 const releaseBoundaries = [
   'Official Agmarknet (data.gov.in) daily mandi sync available via Admin or CLI',
@@ -15,6 +16,7 @@ const releaseBoundaries = [
 
 export function StatusPage() {
   const { status, user } = useAuth()
+  const { t, translateRole } = useLanguage()
 
   return (
     <div className="flex flex-col gap-6">
@@ -23,20 +25,21 @@ export function StatusPage() {
         className="rounded-xl border border-line bg-card p-6 shadow-xs"
       >
         <h1 id="account-status" className="text-xl font-bold tracking-tight text-ink">
-          System Status &amp; Session
+          {t('status.heading')}
         </h1>
         {status === 'loading' ? (
-          <p className="mt-2 text-sm text-muted">Checking active session...</p>
+          <p className="mt-2 text-sm text-muted">{t('status.checking')}</p>
         ) : user ? (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-ink">
-                Signed in as <span className="font-semibold">{user.full_name}</span> ({user.email})
+                {t('status.signedInAs')} <span className="font-semibold">{user.full_name}</span> (
+                {user.email})
               </p>
               <p className="mt-1 text-xs text-muted">
-                Active role:{' '}
+                {t('status.activeRole')}{' '}
                 <span className="rounded bg-field/15 px-2 py-0.5 font-semibold uppercase text-field-dark">
-                  {user.role}
+                  {translateRole(user.role)}
                 </span>
               </p>
             </div>
@@ -44,24 +47,24 @@ export function StatusPage() {
               to={getHomePathForRole(user.role)}
               className="rounded-lg bg-field px-4 py-2 text-sm font-semibold text-white hover:bg-field-dark"
             >
-              Open {user.role} portal
+              {t('home.openPortal', { role: translateRole(user.role) })}
             </Link>
           </div>
         ) : (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted">You are not signed in yet.</p>
+            <p className="text-sm text-muted">{t('status.notSignedIn')}</p>
             <div className="flex gap-2">
               <Link
                 to="/login"
                 className="rounded-lg bg-field px-4 py-2 text-sm font-semibold text-white hover:bg-field-dark"
               >
-                Sign in
+                {t('nav.signIn')}
               </Link>
               <Link
                 to="/register"
                 className="rounded-lg border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink hover:bg-line/40"
               >
-                Create account
+                {t('status.createAccount')}
               </Link>
             </div>
           </div>
@@ -75,7 +78,7 @@ export function StatusPage() {
         className="rounded-xl border border-line bg-card p-6 shadow-xs"
       >
         <h2 id="scope-heading" className="text-lg font-semibold text-ink">
-          Product Truthfulness &amp; Operating Boundaries
+          {t('status.boundariesHeading')}
         </h2>
         <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
           {releaseBoundaries.map((item) => (

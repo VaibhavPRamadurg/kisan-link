@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom'
 
 import { getHomePathForRole } from '../auth/roleHome'
 import { useAuth } from '../auth/useAuth'
+import { useLanguage } from '../i18n/useLanguage'
 import { listPublicListings } from '../listings/api'
 import { formatMoneyMinor } from '../listings/format'
 import type { PublicListing } from '../listings/types'
@@ -22,6 +23,7 @@ import type { PriceObservation } from '../pricing/types'
 
 export function MarketplaceHomePage() {
   const { user } = useAuth()
+  const { t, translateRole, translateProduct } = useLanguage()
   const [mandiPrices, setMandiPrices] = useState<PriceObservation[]>([])
   const [listings, setListings] = useState<PublicListing[]>([])
   const [loading, setLoading] = useState(true)
@@ -59,18 +61,17 @@ export function MarketplaceHomePage() {
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur-sm">
             <BadgeCheck className="h-3.5 w-3.5 text-emerald-200" aria-hidden="true" />
-            Powered by Official Govt. of India Agmarknet Mandi Data
+            {t('home.badge')}
           </div>
 
           <h1
             id="hero-heading"
             className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.6rem] lg:leading-tight"
           >
-            Fair farm-gate pricing, verified mandi intelligence &amp; shared delivery.
+            {t('home.heroTitle')}
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-emerald-50/90 sm:text-base">
-            Kisan Link connects local farmers directly with consumers — pairing real daily wholesale
-            mandi benchmarks with transparent feasibility-checked shared delivery routes.
+            {t('home.heroSubtitle')}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -79,7 +80,7 @@ export function MarketplaceHomePage() {
                 to={getHomePathForRole(user.role)}
                 className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-field-dark shadow-sm transition hover:bg-emerald-50"
               >
-                Open {user.role} portal
+                {t('home.openPortal', { role: translateRole(user.role) })}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
@@ -88,14 +89,14 @@ export function MarketplaceHomePage() {
                   to="/register"
                   className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-field-dark shadow-sm transition hover:bg-emerald-50"
                 >
-                  Join as Farmer or Consumer
+                  {t('home.joinCta')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/login"
                   className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                 >
-                  Sign in
+                  {t('nav.signIn')}
                 </Link>
               </>
             )}
@@ -103,7 +104,7 @@ export function MarketplaceHomePage() {
               href="#live-mandi-prices"
               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-emerald-100 hover:text-white hover:underline"
             >
-              View live mandi rates
+              {t('home.viewMandiRates')}
             </a>
           </div>
         </div>
@@ -115,33 +116,24 @@ export function MarketplaceHomePage() {
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-field">
             <TrendingUp className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h2 className="mt-3 text-base font-semibold text-ink">Verified Mandi Provenance</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Real daily wholesale rates from Agmarknet (data.gov.in) normalized from ₹/quintal to
-            ₹/kg with explicit freshness, source, and min–max ranges.
-          </p>
+          <h2 className="mt-3 text-base font-semibold text-ink">{t('home.pillar1Title')}</h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{t('home.pillar1Body')}</p>
         </div>
 
         <div className="rounded-xl border border-line bg-card p-5 shadow-xs">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-clay">
             <Truck className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h2 className="mt-3 text-base font-semibold text-ink">Feasible Shared Delivery</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Orders join shared batches only after passing 6 transparent capacity, window, handling,
-            and service-area checks — mapped on OpenStreetMap for admin dispatch.
-          </p>
+          <h2 className="mt-3 text-base font-semibold text-ink">{t('home.pillar2Title')}</h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{t('home.pillar2Body')}</p>
         </div>
 
         <div className="rounded-xl border border-line bg-card p-5 shadow-xs">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-field">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h2 className="mt-3 text-base font-semibold text-ink">Honest &amp; Privacy-First</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Exact farm pickup pins stay private to admins, payments are clearly labelled as
-            simulated, and crop AI outputs disclose model provenance without unverified diagnosis.
-          </p>
+          <h2 className="mt-3 text-base font-semibold text-ink">{t('home.pillar3Title')}</h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{t('home.pillar3Body')}</p>
         </div>
       </section>
 
@@ -155,17 +147,17 @@ export function MarketplaceHomePage() {
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-field">
               <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-              Live Wholesale Benchmark
+              {t('home.mandiEyebrow')}
             </p>
             <h2 id="home-mandi-heading" className="mt-1 text-xl font-bold tracking-tight text-ink">
-              Verified Mandi Prices Today
+              {t('home.mandiHeading')}
             </h2>
           </div>
           <Link
-            to={user ? getHomePathForRole(user.role) : '/login'}
+            to={user ? `${getHomePathForRole(user.role)}?tab=prices` : '/login'}
             className="text-xs font-semibold text-field hover:underline"
           >
-            Explore full price intelligence →
+            {t('home.mandiExplore')}
           </Link>
         </div>
 
@@ -180,8 +172,7 @@ export function MarketplaceHomePage() {
           </div>
         ) : mandiPrices.length === 0 ? (
           <div className="mt-4 rounded-xl border border-dashed border-line bg-paper p-5 text-sm text-muted">
-            No verified mandi prices synced yet. Administrators can pull live daily rates from
-            Agmarknet (data.gov.in) in one click.
+            {t('home.mandiEmpty')}
           </div>
         ) : (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -208,7 +199,9 @@ export function MarketplaceHomePage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-base font-bold text-ink">{obs.product_name}</h3>
+                      <h3 className="text-base font-bold text-ink">
+                        {translateProduct(obs.product_slug, obs.product_name)}
+                      </h3>
                       <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
                         <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                         {obs.market_name}, {obs.district}
@@ -216,7 +209,7 @@ export function MarketplaceHomePage() {
                     </div>
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">
                       <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-                      Verified
+                      {t('home.verified')}
                     </span>
                   </div>
 
@@ -233,7 +226,7 @@ export function MarketplaceHomePage() {
                       </p>
                       {minQtl && maxQtl ? (
                         <p className="text-[11px] text-muted">
-                          Range: ₹{minQtl}–₹{maxQtl} / qtl
+                          {t('home.rangeQtl', { min: minQtl, max: maxQtl })}
                         </p>
                       ) : null}
                     </div>
@@ -259,20 +252,20 @@ export function MarketplaceHomePage() {
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-clay">
               <Sprout className="h-3.5 w-3.5" aria-hidden="true" />
-              Admin-Moderated Listings
+              {t('home.produceEyebrow')}
             </p>
             <h2
               id="home-produce-heading"
               className="mt-1 text-xl font-bold tracking-tight text-ink"
             >
-              Fresh Farm Produce
+              {t('home.produceHeading')}
             </h2>
           </div>
           <Link
             to={user ? getHomePathForRole(user.role) : '/register'}
             className="text-xs font-semibold text-field hover:underline"
           >
-            {user?.role === 'farmer' ? 'Manage your listings →' : 'Browse full catalog →'}
+            {user?.role === 'farmer' ? t('home.manageListings') : t('home.browseCatalog')}
           </Link>
         </div>
 
@@ -288,20 +281,17 @@ export function MarketplaceHomePage() {
         ) : listings.length === 0 ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-line bg-paper p-6">
             <div>
-              <p className="text-sm font-semibold text-ink">
-                No approved farmer harvests published yet
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Sign in as a Farmer to publish produce using real Agmarknet mandi price references,
-                then approve it from the Admin Moderation queue.
-              </p>
+              <p className="text-sm font-semibold text-ink">{t('home.produceEmptyTitle')}</p>
+              <p className="mt-1 text-xs text-muted">{t('home.produceEmptyBody')}</p>
             </div>
             <Link
               to={user ? getHomePathForRole(user.role) : '/login'}
               className="inline-flex items-center gap-1.5 rounded-lg bg-field px-4 py-2 text-xs font-semibold text-white hover:bg-field-dark"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {user ? `Go to ${user.role} portal` : 'Sign in to publish'}
+              {user
+                ? t('home.goToPortal', { role: translateRole(user.role) })
+                : t('home.signInToPublish')}
             </Link>
           </div>
         ) : (
@@ -318,7 +308,7 @@ export function MarketplaceHomePage() {
                     </span>
                     {item.quality_grade ? (
                       <span className="text-[11px] font-medium text-muted">
-                        Grade {item.quality_grade}
+                        {t('home.grade')} {item.quality_grade}
                       </span>
                     ) : null}
                   </div>
@@ -335,14 +325,14 @@ export function MarketplaceHomePage() {
                       <span className="text-xs font-normal text-muted"> / {item.unit}</span>
                     </p>
                     <p className="text-[11px] text-muted">
-                      {item.available_quantity} {item.unit} available
+                      {item.available_quantity} {item.unit} {t('home.available')}
                     </p>
                   </div>
                   <Link
                     to={`/listings/${item.id}`}
                     className="inline-flex items-center gap-1 rounded-lg border border-field/30 bg-card px-3 py-1.5 text-xs font-semibold text-field-dark transition hover:bg-field hover:text-white"
                   >
-                    View
+                    {t('home.view')}
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </Link>
                 </div>

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { getHomePathForRole } from './roleHome'
 import { useAuth } from './useAuth'
 
@@ -11,6 +12,7 @@ interface LoginLocationState {
 
 export function LoginPage() {
   const { login } = useAuth()
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const fromPath = (location.state as LoginLocationState | null)?.from
@@ -50,11 +52,9 @@ export function LoginPage() {
       className="mx-auto w-full max-w-md rounded-lg border border-line bg-card p-6"
     >
       <h2 id="login-heading" className="text-2xl font-semibold tracking-tight">
-        Sign in to Kisan Link
+        {t('auth.loginHeading')}
       </h2>
-      <p className="mt-1 text-sm text-muted">
-        Use your farmer, consumer, or administrator account.
-      </p>
+      <p className="mt-1 text-sm text-muted">{t('auth.loginSubtitle')}</p>
 
       {errorMessage ? (
         <div
@@ -68,7 +68,7 @@ export function LoginPage() {
       <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4" noValidate>
         <div>
           <label htmlFor="login-email" className="block text-sm font-medium">
-            Email address
+            {t('auth.email')}
           </label>
           <input
             id="login-email"
@@ -83,7 +83,7 @@ export function LoginPage() {
 
         <div>
           <label htmlFor="login-password" className="block text-sm font-medium">
-            Password
+            {t('auth.password')}
           </label>
           <input
             id="login-password"
@@ -101,14 +101,14 @@ export function LoginPage() {
           disabled={submitting}
           className="mt-1 rounded-md bg-field px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-field-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {submitting ? 'Signing in...' : 'Sign in'}
+          {submitting ? t('auth.signingIn') : t('nav.signIn')}
         </button>
       </form>
 
       <p className="mt-5 text-sm text-muted">
-        New to Kisan Link?{' '}
+        {t('auth.newToKisan')}{' '}
         <Link to="/register" className="font-semibold text-field underline">
-          Create an account
+          {t('auth.createAnAccount')}
         </Link>
       </p>
     </section>
