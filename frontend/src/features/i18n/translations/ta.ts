@@ -34,6 +34,10 @@ export const ta: TranslationDict = {
   'home.openPortal': '{role} போர்டலைத் திறக்கவும்',
   'home.joinCta': 'விவசாயி அல்லது நுகர்வோராக இணையுங்கள்',
   'home.viewMandiRates': 'இன்றைய மண்டி விலைகளைப் பார்க்கவும்',
+  'home.statMandi': 'சரிபார்க்கப்பட்ட மண்டி விலைகள்',
+  'home.statListings': 'அங்கீகரிக்கப்பட்ட விளைபொருட்கள்',
+  'home.statLanguages': 'இந்திய மொழிகள்',
+  'home.statDirect': 'நேரடி விவசாயி-நுகர்வோர்',
   'home.pillar1Title': 'சரிபார்க்கப்பட்ட மண்டி விலைகள்',
   'home.pillar1Body':
     'Agmarknet (data.gov.in) இலிருந்து தினசரி மொத்த விலைகள் ₹/குவிண்டாலில் இருந்து ₹/கிலோவாக மாற்றப்பட்டு மூலம் மற்றும் குறைந்த-அதிக வரம்புடன்.',
@@ -212,16 +216,16 @@ export const ta: TranslationDict = {
     'இந்தப் பயிருக்கு இன்னும் மண்டி விலை பதிவு இல்லை. உங்கள் விலையை கைமுறையாக உள்ளிடவும்.',
 
   // Crop ID
-  'cropId.demoHeading': 'பயிர் அடையாளம் (மாதிரி பதிப்பு)',
-  'cropId.aiHeading': 'பயிர் அடையாளம் (Gemini Vision AI — சரிபார்க்கப்படாத பரிந்துரை)',
-  'cropId.demoSubtitle': 'பயிர் புகைப்படத்தைப் பதிவேற்றி சோதிக்கவும்.',
-  'cropId.aiSubtitle': 'AI காட்சி அடையாளப் பரிந்துரைக்கு பயிர் புகைப்படத்தைப் பதிவேற்றவும்.',
-  'cropId.demoBannerTitle': 'மாதிரி நிலை — எந்த AI மாதிரியும் செயலில் இல்லை',
-  'cropId.submitHeading': 'பயிர் புகைப்படத்தைப் பதிவேற்றவும்',
-  'cropId.fileLabel': 'பயிர் படம் (JPEG, PNG, அல்லது WebP, அதிகபட்சம் 5 MiB)',
-  'cropId.submitBtn': 'புகைப்படத்தைச் சமர்ப்பி',
-  'cropId.uploading': 'பதிவேற்றுகிறது…',
-  'cropId.historyHeading': 'உங்கள் சமீபத்திய பயிர் அடையாள வரலாறு',
+  'cropId.demoHeading': 'பயிர் புகைப்பட ஸ்கேனர் (முன்னோட்டம்)',
+  'cropId.aiHeading': 'பயிர் புகைப்பட ஸ்கேனர்',
+  'cropId.demoSubtitle': 'பயிர் ஸ்கேனர் எவ்வாறு செயல்படுகிறது என்பதைக் காண புகைப்படத்தைப் பதிவேற்றவும்.',
+  'cropId.aiSubtitle': 'பயிரை அடையாளம் காண தெளிவான அறுவடைப் புகைப்படத்தைப் பதிவேற்றவும்.',
+  'cropId.demoBannerTitle': 'மாதிரி முன்னோட்ட நிலை — நேரடி AI ஸ்கேனர் இன்னும் இணைக்கப்படவில்லை',
+  'cropId.submitHeading': 'பயிர் புகைப்படத்தை ஸ்கேன் செய்',
+  'cropId.fileLabel': 'பயிர் புகைப்படம் (JPEG, PNG, அல்லது WebP, அதிகபட்சம் 5 MB)',
+  'cropId.submitBtn': 'புகைப்படத்தை ஸ்கேன் செய்',
+  'cropId.uploading': 'ஸ்கேன் செய்கிறது…',
+  'cropId.historyHeading': 'உங்கள் சமீபத்திய பயிர் ஸ்கேன்கள்',
   'cropId.listThisCrop': 'இந்தப் பயிரை சந்தையில் பட்டியலிடு →',
 
   // Orders & Notifications & Analytics

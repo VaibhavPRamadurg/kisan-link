@@ -34,6 +34,10 @@ export const hi: TranslationDict = {
   'home.openPortal': '{role} पोर्टल खोलें',
   'home.joinCta': 'किसान या ग्राहक के रूप में जुड़ें',
   'home.viewMandiRates': 'आज के मंडी भाव देखें',
+  'home.statMandi': 'सत्यापित मंडी भाव',
+  'home.statListings': 'स्वीकृत किसान उत्पाद',
+  'home.statLanguages': 'भारतीय भाषाएं',
+  'home.statDirect': 'सीधा किसान से ग्राहक',
   'home.pillar1Title': 'सत्यापित मंडी भाव',
   'home.pillar1Body':
     'Agmarknet (data.gov.in) से दैनिक थोक भाव ₹/क्विंटल से ₹/किग्रा में परिवर्तित, स्रोत और न्यूनतम-अधिकतम रेंज के साथ।',
@@ -211,16 +215,16 @@ export const hi: TranslationDict = {
   'prices.noMandiRef': 'इस फसल के लिए अभी कोई मंडी भाव दर्ज नहीं है। कृपया मूल्य स्वयं दर्ज करें।',
 
   // Crop ID
-  'cropId.demoHeading': 'फसल पहचान (डेमो संस्करण)',
-  'cropId.aiHeading': 'फसल पहचान (Gemini Vision AI — असत्यापित सुझाव)',
-  'cropId.demoSubtitle': 'फसल की फोटो अपलोड करके जांचें।',
-  'cropId.aiSubtitle': 'AI दृश्य पहचान सुझाव के लिए फसल की फोटो अपलोड करें।',
-  'cropId.demoBannerTitle': 'डेमो मोड — कोई प्रशिक्षित AI मॉडल सक्रिय नहीं है',
-  'cropId.submitHeading': 'फसल की फोटो अपलोड करें',
-  'cropId.fileLabel': 'फसल चित्र (JPEG, PNG, या WebP, अधिकतम 5 MiB)',
-  'cropId.submitBtn': 'फोटो सबमिट करें',
-  'cropId.uploading': 'अपलोड हो रहा है…',
-  'cropId.historyHeading': 'आपका हाल का फसल पहचान इतिहास',
+  'cropId.demoHeading': 'फसल फोटो स्कैनर (प्रीव्यू)',
+  'cropId.aiHeading': 'फसल फोटो स्कैनर',
+  'cropId.demoSubtitle': 'फसल फोटो स्कैनर का प्रीव्यू देखने के लिए फोटो अपलोड करें।',
+  'cropId.aiSubtitle': 'फसल पहचानने के लिए अपनी उपज की साफ़ फोटो अपलोड करें।',
+  'cropId.demoBannerTitle': 'सैंपल प्रीव्यू मोड — लाइव AI स्कैनर अभी जुड़ा नहीं है',
+  'cropId.submitHeading': 'फसल की फोटो स्कैन करें',
+  'cropId.fileLabel': 'फसल फोटो (JPEG, PNG, या WebP, अधिकतम 5 MB)',
+  'cropId.submitBtn': 'फोटो स्कैन करें',
+  'cropId.uploading': 'स्कैन हो रहा है…',
+  'cropId.historyHeading': 'आपके हाल के फसल स्कैन',
   'cropId.listThisCrop': 'इस फसल को बाज़ार में सूचीबद्ध करें →',
 
   // Orders & Notifications & Analytics

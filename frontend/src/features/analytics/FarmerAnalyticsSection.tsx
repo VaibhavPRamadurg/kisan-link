@@ -73,9 +73,9 @@ export function FarmerAnalyticsSection() {
                 {summary.confirmed_or_completed_lines_count}
               </dd>
             </div>
-            <div className="rounded-md border border-line bg-paper p-3">
+            <div className="rounded-xl border border-line bg-paper p-3.5">
               <dt className="text-xs text-muted">Simulated sales total</dt>
-              <dd className="mt-1 text-lg font-bold text-field-dark">
+              <dd className="mt-1 text-lg font-bold text-field-ink">
                 {formatMoneyMinor(summary.simulated_sales_minor, summary.currency)}
               </dd>
             </div>

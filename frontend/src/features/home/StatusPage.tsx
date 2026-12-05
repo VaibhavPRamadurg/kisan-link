@@ -6,11 +6,11 @@ import { useAuth } from '../auth/useAuth'
 import { useLanguage } from '../i18n/useLanguage'
 
 const releaseBoundaries = [
-  'Official Agmarknet (data.gov.in) daily mandi sync available via Admin or CLI',
-  'Leaflet + OpenStreetMap active for pin-drop addresses and Admin dispatch map (not live GPS)',
-  'Simulated payments only — no real gateway charges or stored card/UPI credentials',
-  'Crop identification supports opt-in Gemini Vision (store=False, unverified) or demo fallback',
-  'Shared delivery requires passing all 6 transparent feasibility checks before assignment',
+  'Official Govt. of India Agmarknet daily mandi prices synced via Admin or CLI',
+  'Interactive OpenStreetMap pin-drop addresses and Admin dispatch map (not live GPS tracking)',
+  'Test/simulated checkout only — no real payment gateway charges or stored card/UPI details',
+  'Crop photo scanner offers optional AI visual suggestions (unverified) or sample preview mode — never a disease diagnosis',
+  'Shared delivery batches require passing all 6 feasibility checks before assignment',
   'In-app notifications active; external email and SMS providers remain disabled',
 ]
 
@@ -38,7 +38,7 @@ export function StatusPage() {
               </p>
               <p className="mt-1 text-xs text-muted">
                 {t('status.activeRole')}{' '}
-                <span className="rounded bg-field/15 px-2 py-0.5 font-semibold uppercase text-field-dark">
+                <span className="rounded-full bg-field/15 px-2.5 py-0.5 font-semibold text-field-ink uppercase">
                   {translateRole(user.role)}
                 </span>
               </p>

@@ -94,25 +94,25 @@ export function ListingDetailPage() {
   }
 
   return (
-    <article className="rounded-lg border border-line bg-card p-6">
-      <Link to="/consumer" className="text-sm font-medium text-field hover:underline">
+    <article className="rounded-2xl border border-line bg-card p-6 shadow-xs">
+      <Link to="/consumer" className="text-sm font-medium text-field-ink hover:underline">
         {t('listings.backToCatalog')}
       </Link>
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-field uppercase">
+          <p className="text-xs font-semibold tracking-wide text-field-ink uppercase">
             {listing.product_category} · {listing.product_name}
           </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{listing.title}</h2>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{listing.title}</h2>
           <p className="mt-1 text-sm text-muted">
             Seller: <span className="font-medium text-ink">{listing.farmer_display_name}</span> ·
             Area: <span className="font-medium text-ink">{listing.location_label}</span>
           </p>
         </div>
 
-        <div className="rounded-lg border border-line bg-paper px-4 py-3 text-right">
-          <p className="text-2xl font-bold text-field-dark">
+        <div className="rounded-xl border border-line bg-paper px-4 py-3 text-right">
+          <p className="text-2xl font-bold text-field-ink">
             {formatMoneyMinor(listing.price_minor, listing.currency)}
           </p>
           <p className="text-xs text-muted">per {listing.unit}</p>
@@ -208,8 +208,10 @@ export function ListingDetailPage() {
             contact details and exact farm coordinates are never shown publicly.
           </p>
           <div aria-live="polite" className="text-xs">
-            {cartError ? <p className="text-red-900">{cartError}</p> : null}
-            {cartFeedback ? <p className="font-medium text-emerald-900">{cartFeedback}</p> : null}
+            {cartError ? <p className="text-red-700 dark:text-red-300">{cartError}</p> : null}
+            {cartFeedback ? (
+              <p className="font-medium text-emerald-800 dark:text-emerald-300">{cartFeedback}</p>
+            ) : null}
           </div>
         </form>
       ) : (

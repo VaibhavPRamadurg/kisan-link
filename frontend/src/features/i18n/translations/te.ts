@@ -34,6 +34,10 @@ export const te: TranslationDict = {
   'home.openPortal': '{role} పోర్టల్ తెరవండి',
   'home.joinCta': 'రైతు లేదా వినియోగదారుగా చేరండి',
   'home.viewMandiRates': 'నేటి మండి ధరలను చూడండి',
+  'home.statMandi': 'ధృవీకరించబడిన మండి ధరలు',
+  'home.statListings': 'ఆమోదించిన రైతు పంటలు',
+  'home.statLanguages': 'భారతీయ భాషలు',
+  'home.statDirect': 'నేరుగా రైతు నుండి కొనుగోలుదారుకు',
   'home.pillar1Title': 'ధృవీకరించబడిన మండి ధరలు',
   'home.pillar1Body':
     'Agmarknet (data.gov.in) నుండి రోజువారీ టోకు ధరలు ₹/క్వింటాల్ నుండి ₹/కిలోకు మార్చబడి మూలం మరియు కనిష్ట-గరిష్ట శ్రేణితో.',
@@ -212,16 +216,16 @@ export const te: TranslationDict = {
     'ఈ పంటకు ఇంకా మండి ధర నమోదు కాలేదు. దయచేసి మీ ధరను మీరే నమోదు చేయండి.',
 
   // Crop ID
-  'cropId.demoHeading': 'పంట గుర్తింపు (నమూనా వెర్షన్)',
-  'cropId.aiHeading': 'పంట గుర్తింపు (Gemini Vision AI — ధృవీకరించబడని సూచన)',
-  'cropId.demoSubtitle': 'పంట ఫోటో అప్‌లోడ్ చేసి పరీక్షించండి.',
-  'cropId.aiSubtitle': 'AI దృశ్య గుర్తింపు సూచన కోసం పంట ఫోటోను అప్‌లోడ్ చేయండి.',
-  'cropId.demoBannerTitle': 'నమూనా మోడ్ — ఏ AI మోడల్ సక్రియంగా లేదు',
-  'cropId.submitHeading': 'పంట ఫోటో అప్‌లోడ్ చేయండి',
-  'cropId.fileLabel': 'పంట చిత్రం (JPEG, PNG, లేదా WebP, గరిష్టం 5 MiB)',
-  'cropId.submitBtn': 'ఫోటో సమర్పించండి',
-  'cropId.uploading': 'అప్‌లోడ్ అవుతోంది…',
-  'cropId.historyHeading': 'మీ ఇటీవలి పంట గుర్తింపు చరిత్ర',
+  'cropId.demoHeading': 'పంట ఫోటో స్కానర్ (ప్రివ్యూ)',
+  'cropId.aiHeading': 'పంట ఫోటో స్కానర్',
+  'cropId.demoSubtitle': 'పంట స్కానర్ ఎలా పనిచేస్తుందో చూడటానికి ఫోటో అప్‌లోడ్ చేయండి.',
+  'cropId.aiSubtitle': 'పంటను గుర్తించడానికి స్పష్టమైన పంట ఫోటోను అప్‌లోడ్ చేయండి.',
+  'cropId.demoBannerTitle': 'నమూనా ప్రివ్యూ మోడ్ — లైవ్ AI స్కానర్ ఇంకా కనెక్ట్ కాలేదు',
+  'cropId.submitHeading': 'పంట ఫోటోను స్కాన్ చేయండి',
+  'cropId.fileLabel': 'పంట ఫోటో (JPEG, PNG, లేదా WebP, గరిష్టం 5 MB)',
+  'cropId.submitBtn': 'ఫోటో స్కాన్ చేయండి',
+  'cropId.uploading': 'స్కాన్ అవుతోంది…',
+  'cropId.historyHeading': 'మీ ఇటీవలి పంట స్కాన్‌లు',
   'cropId.listThisCrop': 'ఈ పంటను మార్కెట్‌లో జాబితా చేయండి →',
 
   // Orders & Notifications & Analytics

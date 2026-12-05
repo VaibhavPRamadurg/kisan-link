@@ -233,7 +233,7 @@ export function ConsumerCatalogSection() {
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full bg-field/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-field-dark">
+                      <span className="rounded-full bg-field/12 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-field-ink uppercase">
                         {listing.product_category}
                       </span>
                       {listing.quality_grade ? (
@@ -242,9 +242,9 @@ export function ConsumerCatalogSection() {
                         </span>
                       ) : null}
                     </div>
-                    <h4 className="mt-2 text-base font-bold text-ink">{listing.title}</h4>
+                    <h4 className="font-display mt-2 text-base font-bold text-ink">{listing.title}</h4>
                     <p className="mt-0.5 text-xs text-muted">{listing.product_name}</p>
-                    <p className="mt-3 text-xl font-bold text-field-dark">
+                    <p className="mt-3 text-xl font-bold text-field-ink">
                       {formatMoneyMinor(listing.price_minor, listing.currency)}{' '}
                       <span className="text-xs font-normal text-muted">/ {listing.unit}</span>
                     </p>

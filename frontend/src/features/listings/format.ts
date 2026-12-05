@@ -48,8 +48,11 @@ export const AVAILABILITY_LABELS: Record<
   { label: string; className: string }
 > = {
   draft: { label: 'Draft', className: 'bg-line/60 text-ink' },
-  available: { label: 'Available', className: 'bg-field/15 text-field-dark' },
-  paused: { label: 'Paused by farmer', className: 'bg-amber-100 text-amber-900' },
+  available: { label: 'Available', className: 'bg-field/15 text-field-ink' },
+  paused: {
+    label: 'Paused by farmer',
+    className: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
+  },
   sold_out: { label: 'Sold out', className: 'bg-line/80 text-muted' },
   archived: { label: 'Archived', className: 'bg-line text-muted' },
 }
@@ -60,18 +63,18 @@ export const MODERATION_LABELS: Record<
 > = {
   pending_review: {
     label: 'Pending admin review',
-    className: 'bg-amber-100 text-amber-900',
+    className: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
   },
   approved: {
     label: 'Approved for consumers',
-    className: 'bg-field/15 text-field-dark',
+    className: 'bg-field/15 text-field-ink',
   },
   rejected: {
     label: 'Rejected by admin',
-    className: 'bg-red-100 text-red-900',
+    className: 'bg-red-100 text-red-900 dark:bg-red-950/60 dark:text-red-200',
   },
   paused_by_admin: {
     label: 'Paused by admin',
-    className: 'bg-red-100 text-red-900',
+    className: 'bg-red-100 text-red-900 dark:bg-red-950/60 dark:text-red-200',
   },
 }

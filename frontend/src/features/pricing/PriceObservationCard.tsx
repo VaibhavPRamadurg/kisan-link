@@ -19,7 +19,7 @@ export function PriceObservationCard({
     observation.display_unit !== observation.unit
 
   return (
-    <article className="rounded-md border border-line bg-paper p-4">
+    <article className="rounded-xl border border-line bg-paper p-4 transition hover:border-field/40">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           {headingPrefix ? (
@@ -27,7 +27,7 @@ export function PriceObservationCard({
               {headingPrefix}
             </p>
           ) : null}
-          <h4 className="text-base font-semibold text-ink">
+          <h4 className="font-display text-base font-bold text-ink">
             {translateProduct(observation.product_slug, observation.product_name)}
           </h4>
           <p className="mt-0.5 text-sm text-muted">
@@ -36,11 +36,11 @@ export function PriceObservationCard({
         </div>
 
         <div className="text-right">
-          <p className="text-lg font-bold text-ink">
+          <p className="text-lg font-bold text-field-ink">
             {formatMoneyMinor(observation.price_minor, observation.currency)}
             <span className="text-xs font-normal text-muted">
               {' '}
-              / {translateUnit(observation.unit)} ({observation.currency})
+              / {translateUnit(observation.unit)}
             </span>
           </p>
           {hasNormalized && observation.display_price_minor !== null && observation.display_unit ? (
@@ -60,8 +60,7 @@ export function PriceObservationCard({
         <span
           className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${freshBadge.tone}`}
         >
-          {freshBadge.label} ({observation.age_hours}h old · stale after{' '}
-          {observation.stale_after_hours}h)
+          {freshBadge.label} · {observation.age_hours}h ago
         </span>
       </div>
 
@@ -77,13 +76,11 @@ export function PriceObservationCard({
       </dl>
 
       {observation.verification_status === 'estimated' ? (
-        <div className="mt-3 rounded-md border border-amber-300 bg-amber-50/70 px-3 py-2 text-xs text-amber-950">
-          <p className="font-semibold">Estimate provenance (not a verified market quote)</p>
-          <p className="mt-0.5">
+        <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50/75 px-3 py-2 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+          <p className="font-semibold">Estimated reference — not a verified mandi price</p>
+          <p className="mt-0.5 opacity-90">
             Method: <span className="font-medium">{observation.estimate_method ?? '—'}</span> ·
-            Version: <span className="font-medium">{observation.estimate_version ?? '—'}</span> ·
-            Confidence:{' '}
-            <span className="font-medium">{observation.confidence_score ?? '—'}</span>
+            Confidence: <span className="font-medium">{observation.confidence_score ?? '—'}</span>
           </p>
         </div>
       ) : null}
@@ -102,10 +99,10 @@ export function PriceObservationCard({
           const pct = Math.max(0, Math.min(100, ((modalVal - minVal) / span) * 100))
 
           return (
-            <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-xs text-emerald-950">
+            <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/75 px-3.5 py-2.5 text-xs text-emerald-950 dark:border-emerald-800/80 dark:bg-emerald-950/45 dark:text-emerald-100">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">
-                  Agmarknet wholesale range (₹/quintal)
+                  {t('prices.agmarknetRange')}
                   {typeof observation.input_summary.variety === 'string'
                     ? ` · ${observation.input_summary.variety}`
                     : ''}
@@ -113,16 +110,16 @@ export function PriceObservationCard({
                     ? ` (${observation.input_summary.grade})`
                     : ''}
                 </p>
-                <span className="font-medium text-emerald-900">
+                <span className="font-medium text-emerald-900 dark:text-emerald-200">
                   Min ₹{observation.input_summary.min_price_inr_qtl} · Modal ₹{modalVal.toFixed(0)}{' '}
                   · Max ₹{observation.input_summary.max_price_inr_qtl}
                 </span>
               </div>
               {Number.isFinite(minVal) && Number.isFinite(maxVal) && maxVal > minVal ? (
                 <div className="mt-2">
-                  <div className="relative h-2 w-full rounded-full bg-emerald-200/80">
+                  <div className="relative h-2 w-full rounded-full bg-emerald-200/80 dark:bg-emerald-900/70">
                     <div
-                      className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-field shadow-xs"
+                      className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-field shadow-xs dark:border-emerald-950"
                       style={{ left: `${pct}%` }}
                       title={`Modal price: ₹${modalVal.toFixed(0)}/qtl`}
                     />

@@ -34,6 +34,10 @@ export const kn: TranslationDict = {
   'home.openPortal': '{role} ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ',
   'home.joinCta': 'ರೈತ ಅಥವಾ ಗ್ರಾಹಕರಾಗಿ ಸೇರಿ',
   'home.viewMandiRates': 'ಇಂದಿನ ಮಂಡಿ ದರಗಳನ್ನು ನೋಡಿ',
+  'home.statMandi': 'ದೃಢೀಕೃತ ಮಂಡಿ ದರಗಳು',
+  'home.statListings': 'ಅನುಮೋದಿತ ರೈತ ಉತ್ಪನ್ನಗಳು',
+  'home.statLanguages': 'ಭಾರತೀಯ ಭಾಷೆಗಳು',
+  'home.statDirect': 'ನೇರ ರೈತರಿಂದ ಗ್ರಾಹಕರಿಗೆ',
   'home.pillar1Title': 'ದೃಢೀಕೃತ ಮಂಡಿ ದರ ಮಾಹಿತಿ',
   'home.pillar1Body':
     'Agmarknet (data.gov.in) ನಿಂದ ನೇರವಾಗಿ ಪಡೆದ ದೈನಂದಿನ ದರಗಳು ₹/ಕ್ವಿಂಟಾಲ್ ನಿಂದ ₹/ಕೆಜಿ ಗೆ ಪರಿವರ್ತಿತವಾಗಿ ಮೂಲ ಮತ್ತು ಕನಿಷ್ಠ-ಗರಿಷ್ಠ ಶ್ರೇಣಿಯೊಂದಿಗೆ ಲಭ್ಯ.',
@@ -211,16 +215,16 @@ export const kn: TranslationDict = {
   'prices.noMandiRef': 'ಈ ಬೆಳೆಗೆ ಇನ್ನೂ ಮಂಡಿ ದರ ದಾಖಲಾಗಿಲ್ಲ. ನಿಮ್ಮ ಬೆಲೆಯನ್ನು ನೀವೇ ನಮೂದಿಸಿ.',
 
   // Crop ID
-  'cropId.demoHeading': 'ಬೆಳೆ ಗುರುತಿಸುವಿಕೆ (ಪ್ರಾಯೋಗಿಕ ಆವೃತ್ತಿ)',
-  'cropId.aiHeading': 'ಬೆಳೆ ಗುರುತಿಸುವಿಕೆ (Gemini Vision AI — ಪರಿಶೀಲಿಸದ ಸಲಹೆ)',
-  'cropId.demoSubtitle': 'ಬೆಳೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಪರೀಕ್ಷಿಸಿ.',
-  'cropId.aiSubtitle': 'AI ಸಹಾಯದಿಂದ ಬೆಳೆ ಗುರುತಿಸಲು ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
-  'cropId.demoBannerTitle': 'ಪ್ರಾಯೋಗಿಕ ಮೋಡ್ — ಯಾವುದೇ AI ಮಾದರಿ ಸಕ್ರಿಯವಾಗಿಲ್ಲ',
-  'cropId.submitHeading': 'ಬೆಳೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
-  'cropId.fileLabel': 'ಬೆಳೆ ಚಿತ್ರ (JPEG, PNG, ಅಥವಾ WebP, ಗರಿಷ್ಠ 5 MiB)',
-  'cropId.submitBtn': 'ಫೋಟೋ ಸಲ್ಲಿಸಿ',
-  'cropId.uploading': 'ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
-  'cropId.historyHeading': 'ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಬೆಳೆ ಗುರುತಿಸುವಿಕೆ ಇತಿಹಾಸ',
+  'cropId.demoHeading': 'ಬೆಳೆ ಫೋಟೋ ಸ್ಕ್ಯಾನರ್ (ಪೂರ್ವವೀಕ್ಷಣೆ)',
+  'cropId.aiHeading': 'ಬೆಳೆ ಫೋಟೋ ಸ್ಕ್ಯಾನರ್',
+  'cropId.demoSubtitle': 'ಬೆಳೆ ಫೋಟೋ ಸ್ಕ್ಯಾನರ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ಎಂದು ನೋಡಲು ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+  'cropId.aiSubtitle': 'ಬೆಳೆಯನ್ನು ಗುರುತಿಸಲು ನಿಮ್ಮ ಫಸಲಿನ ಸ್ಪಷ್ಟ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+  'cropId.demoBannerTitle': 'ಮಾದರಿ ಪೂರ್ವವೀಕ್ಷಣೆ ಮೋಡ್ — ನೇರ AI ಸ್ಕ್ಯಾನರ್ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ',
+  'cropId.submitHeading': 'ಬೆಳೆ ಫೋಟೋ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+  'cropId.fileLabel': 'ಬೆಳೆ ಫೋಟೋ (JPEG, PNG, ಅಥವಾ WebP, ಗರಿಷ್ಠ 5 MB)',
+  'cropId.submitBtn': 'ಫೋಟೋ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+  'cropId.uploading': 'ಪರಿಶೀಲಿಸುತ್ತಿದೆ…',
+  'cropId.historyHeading': 'ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಬೆಳೆ ಸ್ಕ್ಯಾನ್‌ಗಳು',
   'cropId.listThisCrop': 'ಈ ಬೆಳೆಯನ್ನು ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿ →',
 
   // Orders & Notifications & Analytics

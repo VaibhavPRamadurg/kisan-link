@@ -109,22 +109,22 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-field/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-field-dark">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-field/12 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-field-ink uppercase">
               {t('ws.portalBadge', { role: translateRole(role) })}
             </span>
-            <h1 id="workspace-heading" className="mt-2 text-2xl font-bold tracking-tight text-ink">
+            <h1 id="workspace-heading" className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {t(config.headingKey)}
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-muted">{t(config.summaryKey)}</p>
           </div>
 
           {user ? (
-            <div className="flex flex-col items-start gap-2 rounded-xl border border-line bg-paper px-4 py-3 text-xs sm:items-end">
+            <div className="flex flex-col items-start gap-1.5 rounded-xl border border-line bg-paper px-4 py-3 text-xs sm:items-end">
               <p className="font-semibold text-ink">{user.full_name}</p>
               <p className="text-muted">{user.email}</p>
               <Link
                 to="/profile"
-                className="inline-flex items-center gap-1 font-semibold text-field hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-field-ink hover:underline"
               >
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('ws.manageProfilePin')}
@@ -148,10 +148,10 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => selectTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                   isSelected
                     ? 'bg-field text-white shadow-xs'
-                    : 'bg-paper text-ink/80 hover:bg-line/50 hover:text-ink'
+                    : 'bg-paper text-ink/80 hover:bg-surface hover:text-ink'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />

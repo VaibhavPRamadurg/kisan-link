@@ -224,24 +224,24 @@ export function ConsumerOrdersSection() {
         </h3>
         <div
           role="note"
-          className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950"
+          className="mt-3 rounded-xl border border-amber-300 bg-amber-50/85 p-3.5 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100"
         >
           <p className="font-semibold">{t('orders.simulatedBanner')}</p>
-          <p className="mt-0.5">
-            Payments in this release are simulated for testing checkout and order flows. Never enter
-            real card, UPI, or bank credentials.
+          <p className="mt-0.5 opacity-90">
+            Checkout is in test mode — no real money is charged. Never enter card, UPI, or bank
+            details.
           </p>
         </div>
       </div>
 
       <div aria-live="polite" className="mt-3 text-sm">
         {error ? (
-          <p className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-red-900">
+          <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-red-900 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200">
             {error}
           </p>
         ) : null}
         {statusMessage ? (
-          <p className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900">
+          <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
             {statusMessage}
           </p>
         ) : null}
@@ -418,7 +418,7 @@ export function ConsumerOrdersSection() {
                     </ul>
 
                     {pay?.receipt_code ? (
-                      <p className="mt-2 text-xs font-medium text-emerald-900">
+                      <p className="mt-2 text-xs font-medium text-emerald-800 dark:text-emerald-300">
                         Simulated Receipt: {pay.receipt_code} (no real charge)
                       </p>
                     ) : null}
@@ -426,7 +426,7 @@ export function ConsumerOrdersSection() {
                     <OrderDeliveryStatusBadge orderId={order.id} />
 
                     {order.cancellation_reason ? (
-                      <p className="mt-2 text-xs text-red-800">
+                      <p className="mt-2 text-xs text-red-700 dark:text-red-300">
                         Cancellation reason: {order.cancellation_reason}
                       </p>
                     ) : null}
@@ -486,7 +486,7 @@ export function ConsumerOrdersSection() {
                           type="button"
                           disabled={busyOrderId === order.id}
                           onClick={() => handleCancelOrder(order)}
-                          className="rounded-md border border-red-300 bg-red-50 px-3 py-1 text-xs font-semibold text-red-900 disabled:opacity-60"
+                          className="cursor-pointer rounded-md border border-red-300 bg-red-50 px-3 py-1 text-xs font-semibold text-red-900 disabled:opacity-60 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200"
                         >
                           Cancel order
                         </button>
@@ -494,14 +494,12 @@ export function ConsumerOrdersSection() {
                     ) : null}
 
                     {receipt ? (
-                      <div className="mt-3 rounded-md border border-amber-300 bg-amber-50/70 p-3 text-xs text-amber-950">
+                      <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50/75 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
                         <p className="font-semibold">
                           Simulated Receipt {receipt.receipt_code ?? '(pending)'}
                         </p>
                         <p className="mt-0.5">{receipt.disclaimer_text}</p>
-                        <p className="mt-1">
-                          Attempts recorded: {receipt.attempts.length}
-                        </p>
+                        <p className="mt-1">Attempts recorded: {receipt.attempts.length}</p>
                       </div>
                     ) : null}
                   </article>

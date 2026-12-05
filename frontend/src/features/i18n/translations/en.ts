@@ -32,6 +32,10 @@ export const en = {
   'home.openPortal': 'Open {role} portal',
   'home.joinCta': 'Join as Farmer or Consumer',
   'home.viewMandiRates': 'View live mandi rates',
+  'home.statMandi': 'Live verified mandi quotes',
+  'home.statListings': 'Approved farm listings',
+  'home.statLanguages': 'Native Indian languages',
+  'home.statDirect': 'Direct farmer-to-buyer',
   'home.pillar1Title': 'Verified Mandi Provenance',
   'home.pillar1Body':
     'Real daily wholesale rates from Agmarknet (data.gov.in) normalized from ₹/quintal to ₹/kg with explicit freshness, source, and min–max ranges.',
@@ -40,7 +44,7 @@ export const en = {
     'Orders join shared batches only after passing 6 transparent capacity, window, handling, and service-area checks — mapped on OpenStreetMap for admin dispatch.',
   'home.pillar3Title': 'Honest & Privacy-First',
   'home.pillar3Body':
-    'Exact farm pickup pins stay private to admins, payments are clearly labelled as simulated, and crop AI outputs disclose model provenance without unverified diagnosis.',
+    'Exact farm pickup locations stay private, test checkout is clearly labelled with zero real charges, and crop photo suggestions are never presented as disease diagnoses.',
   'home.mandiEyebrow': 'Live Wholesale Benchmark',
   'home.mandiHeading': 'Verified Mandi Prices Today',
   'home.mandiExplore': 'Explore full price intelligence →',
@@ -213,17 +217,16 @@ export const en = {
     'No mandi price observations recorded for this crop yet. Enter your asking price manually.',
 
   // Crop ID
-  'cropId.demoHeading': 'Crop identification (demo foundation)',
-  'cropId.aiHeading': 'Crop identification (Gemini Vision AI — unverified)',
-  'cropId.demoSubtitle': 'Upload a crop photo to test the access-controlled intake workflow.',
-  'cropId.aiSubtitle':
-    'Upload a crop or produce photo for an AI-assisted visual identification suggestion.',
-  'cropId.demoBannerTitle': 'Demo placeholder mode — no trained AI model is active',
-  'cropId.submitHeading': 'Submit a crop photo',
-  'cropId.fileLabel': 'Crop image (JPEG, PNG, or WebP, max 5 MiB)',
-  'cropId.submitBtn': 'Submit crop photo',
-  'cropId.uploading': 'Uploading…',
-  'cropId.historyHeading': 'Your recent crop identification history',
+  'cropId.demoHeading': 'Crop Photo Scanner (Preview)',
+  'cropId.aiHeading': 'Crop Photo Scanner',
+  'cropId.demoSubtitle': 'Upload a clear crop photo to preview how the crop scanner works.',
+  'cropId.aiSubtitle': 'Upload a clear photo of your harvest to identify the crop before listing.',
+  'cropId.demoBannerTitle': 'Sample preview mode — live crop AI is not connected yet',
+  'cropId.submitHeading': 'Scan a crop photo',
+  'cropId.fileLabel': 'Crop photo (JPEG, PNG, or WebP, up to 5 MB)',
+  'cropId.submitBtn': 'Scan crop photo',
+  'cropId.uploading': 'Scanning…',
+  'cropId.historyHeading': 'Your recent crop scans',
   'cropId.listThisCrop': 'List this crop in Marketplace →',
 
   // Orders & Notifications & Analytics

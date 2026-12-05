@@ -93,10 +93,10 @@ export function FarmerMandiPriceHelper({
 
   return (
     <div
-      className={`sm:col-span-2 rounded-md border px-3.5 py-2.5 text-xs ${
+      className={`sm:col-span-2 rounded-xl border px-3.5 py-2.5 text-xs ${
         verified
-          ? 'border-emerald-300 bg-emerald-50/70 text-emerald-950'
-          : 'border-amber-300 bg-amber-50/70 text-amber-950'
+          ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-100'
+          : 'border-amber-300 bg-amber-50/75 text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -104,24 +104,24 @@ export function FarmerMandiPriceHelper({
           <p className="font-semibold">
             {verified
               ? `${t('prices.verifiedMandiRef')} · ${obs.market_name} (${obs.district}, ${obs.state})`
-              : `Reference Price (${obs.verification_status.toUpperCase()} — not verified) · ${obs.market_name}`}
+              : `Reference Price (${obs.verification_status} — not verified) · ${obs.market_name}`}
           </p>
-          <p className="mt-0.5">
+          <p className="mt-0.5 opacity-95">
             Modal:{' '}
             <span className="font-semibold">
               {effectiveMinor !== null
                 ? `${formatMoneyMinor(effectiveMinor, obs.currency)} / ${unit}`
                 : `${formatMoneyMinor(obs.price_minor, obs.currency)} / ${obs.unit}`}
             </span>
-            {minQtl && maxQtl ? ` · Mandi range: ₹${minQtl}–₹${maxQtl}/quintal` : ''} ·{' '}
-            {t('prices.source')} {obs.source_name} ({formatObservedTimestamp(obs.observed_at)})
+            {minQtl && maxQtl ? ` · Range: ₹${minQtl}–₹${maxQtl}/qtl` : ''} ·{' '}
+            {formatObservedTimestamp(obs.observed_at)}
           </p>
         </div>
         {effectiveMajor ? (
           <button
             type="button"
             onClick={() => onApplyPrice(effectiveMajor)}
-            className="rounded-md border border-field bg-card px-2.5 py-1 text-xs font-semibold text-field-dark hover:bg-field/10"
+            className="cursor-pointer rounded-lg border border-field bg-card px-2.5 py-1 text-xs font-semibold text-field-ink transition hover:bg-field hover:text-white"
           >
             {t('prices.applyPrice', { amount: effectiveMajor, unit })}
           </button>

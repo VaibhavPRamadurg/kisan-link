@@ -49,9 +49,9 @@ export function LoginPage() {
   return (
     <section
       aria-labelledby="login-heading"
-      className="mx-auto w-full max-w-md rounded-lg border border-line bg-card p-6"
+      className="mx-auto w-full max-w-md rounded-2xl border border-line bg-card p-7 shadow-sm"
     >
-      <h2 id="login-heading" className="text-2xl font-semibold tracking-tight">
+      <h2 id="login-heading" className="text-2xl font-bold tracking-tight text-ink">
         {t('auth.loginHeading')}
       </h2>
       <p className="mt-1 text-sm text-muted">{t('auth.loginSubtitle')}</p>
@@ -59,7 +59,7 @@ export function LoginPage() {
       {errorMessage ? (
         <div
           role="alert"
-          className="mt-4 rounded-md border border-clay/40 bg-clay/10 px-3 py-2 text-sm text-clay"
+          className="mt-4 rounded-xl border border-clay/40 bg-clay/10 px-3.5 py-2.5 text-sm text-clay"
         >
           {errorMessage}
         </div>
@@ -67,7 +67,7 @@ export function LoginPage() {
 
       <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4" noValidate>
         <div>
-          <label htmlFor="login-email" className="block text-sm font-medium">
+          <label htmlFor="login-email" className="block text-sm font-medium text-ink">
             {t('auth.email')}
           </label>
           <input
@@ -77,12 +77,12 @@ export function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+            className="mt-1 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink transition focus:border-field"
           />
         </div>
 
         <div>
-          <label htmlFor="login-password" className="block text-sm font-medium">
+          <label htmlFor="login-password" className="block text-sm font-medium text-ink">
             {t('auth.password')}
           </label>
           <input
@@ -92,14 +92,14 @@ export function LoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+            className="mt-1 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink transition focus:border-field"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="mt-1 rounded-md bg-field px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-field-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-1 cursor-pointer rounded-xl bg-field px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-field-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? t('auth.signingIn') : t('nav.signIn')}
         </button>
@@ -107,7 +107,7 @@ export function LoginPage() {
 
       <p className="mt-5 text-sm text-muted">
         {t('auth.newToKisan')}{' '}
-        <Link to="/register" className="font-semibold text-field underline">
+        <Link to="/register" className="font-semibold text-field-ink underline">
           {t('auth.createAnAccount')}
         </Link>
       </p>
