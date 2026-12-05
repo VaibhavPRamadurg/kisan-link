@@ -1,0 +1,90 @@
+import { Link } from 'react-router-dom'
+
+import { HealthPanel } from '../../components/HealthPanel'
+import { getHomePathForRole } from '../auth/roleHome'
+import { useAuth } from '../auth/useAuth'
+
+const releaseBoundaries = [
+  'Official Agmarknet (data.gov.in) daily mandi sync available via Admin or CLI',
+  'Leaflet + OpenStreetMap active for pin-drop addresses and Admin dispatch map (not live GPS)',
+  'Simulated payments only — no real gateway charges or stored card/UPI credentials',
+  'Crop identification supports opt-in Gemini Vision (store=False, unverified) or demo fallback',
+  'Shared delivery requires passing all 6 transparent feasibility checks before assignment',
+  'In-app notifications active; external email and SMS providers remain disabled',
+]
+
+export function StatusPage() {
+  const { status, user } = useAuth()
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section
+        aria-labelledby="account-status"
+        className="rounded-xl border border-line bg-card p-6 shadow-xs"
+      >
+        <h1 id="account-status" className="text-xl font-bold tracking-tight text-ink">
+          System Status &amp; Session
+        </h1>
+        {status === 'loading' ? (
+          <p className="mt-2 text-sm text-muted">Checking active session...</p>
+        ) : user ? (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-ink">
+                Signed in as <span className="font-semibold">{user.full_name}</span> ({user.email})
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                Active role:{' '}
+                <span className="rounded bg-field/15 px-2 py-0.5 font-semibold uppercase text-field-dark">
+                  {user.role}
+                </span>
+              </p>
+            </div>
+            <Link
+              to={getHomePathForRole(user.role)}
+              className="rounded-lg bg-field px-4 py-2 text-sm font-semibold text-white hover:bg-field-dark"
+            >
+              Open {user.role} portal
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">You are not signed in yet.</p>
+            <div className="flex gap-2">
+              <Link
+                to="/login"
+                className="rounded-lg bg-field px-4 py-2 text-sm font-semibold text-white hover:bg-field-dark"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-lg border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink hover:bg-line/40"
+              >
+                Create account
+              </Link>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <HealthPanel />
+
+      <section
+        aria-labelledby="scope-heading"
+        className="rounded-xl border border-line bg-card p-6 shadow-xs"
+      >
+        <h2 id="scope-heading" className="text-lg font-semibold text-ink">
+          Product Truthfulness &amp; Operating Boundaries
+        </h2>
+        <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          {releaseBoundaries.map((item) => (
+            <li key={item} className="rounded-lg bg-paper px-3.5 py-2.5 text-sm text-ink">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+}
