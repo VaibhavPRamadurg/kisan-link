@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { formatMoneyMinor } from '../listings/format'
 import { OrderDeliveryStatusBadge } from '../logistics/OrderDeliveryStatus'
 import { fetchMyAddresses } from '../users/api'
@@ -31,6 +32,7 @@ function newIdempotencyKey(): string {
 }
 
 export function ConsumerOrdersSection() {
+  const { t } = useLanguage()
   const [cart, setCart] = useState<Cart>({ items: [], subtotal_minor: 0, currency: 'INR' })
   const [addresses, setAddresses] = useState<Address[]>([])
   const [selectedAddressId, setSelectedAddressId] = useState('')
@@ -218,13 +220,13 @@ export function ConsumerOrdersSection() {
     >
       <div>
         <h3 id="consumer-orders-heading" className="text-lg font-semibold text-ink">
-          Cart, checkout & orders (simulated payments)
+          {t('orders.consumerHeading')}
         </h3>
         <div
           role="note"
           className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950"
         >
-          <p className="font-semibold">Simulated payments only — no real money moves</p>
+          <p className="font-semibold">{t('orders.simulatedBanner')}</p>
           <p className="mt-0.5">
             Payments in this release are simulated for testing checkout and order flows. Never enter
             real card, UPI, or bank credentials.

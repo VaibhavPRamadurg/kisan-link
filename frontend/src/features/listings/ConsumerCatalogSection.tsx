@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { listProducts, listPublicListings } from './api'
 import { formatMoneyMinor, PRODUCE_UNITS } from './format'
 import type { ProduceUnit, Product, PublicListing, PublicListingSort } from './types'
@@ -14,6 +15,7 @@ const SORT_OPTIONS: { value: PublicListingSort; label: string }[] = [
 ]
 
 export function ConsumerCatalogSection() {
+  const { t } = useLanguage()
   const [products, setProducts] = useState<Product[]>([])
   const [listings, setListings] = useState<PublicListing[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
@@ -105,12 +107,9 @@ export function ConsumerCatalogSection() {
     >
       <div>
         <h3 id="consumer-catalog-heading" className="text-lg font-semibold">
-          Browse approved produce
+          {t('listings.catalogHeading')}
         </h3>
-        <p className="mt-1 text-sm text-muted">
-          Showing only admin-approved, currently available listings with stock on hand. Ordering and
-          simulated checkout arrive in Phase 5.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('listings.catalogSubtitle')}</p>
       </div>
 
       <form
@@ -259,12 +258,12 @@ export function ConsumerCatalogSection() {
                   </div>
 
                   <div className="mt-4">
-                    <Link
-                      to={`/listings/${listing.id}`}
-                      className="inline-block w-full rounded-lg bg-field px-3 py-2 text-center text-sm font-semibold text-white transition hover:bg-field-dark"
-                    >
-                      View details &amp; order
-                    </Link>
+                      <Link
+                        to={`/listings/${listing.id}`}
+                        className="inline-block w-full rounded-lg bg-field px-3 py-2 text-center text-sm font-semibold text-white transition hover:bg-field-dark"
+                      >
+                        {t('listings.viewDetailsOrder')}
+                      </Link>
                   </div>
                 </article>
               ))}

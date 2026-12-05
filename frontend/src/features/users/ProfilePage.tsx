@@ -2,11 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 
 import { ApiError } from '../../api/client'
 import { useAuth } from '../auth/useAuth'
+import { useLanguage } from '../i18n/useLanguage'
 import { AddressBookSection } from './AddressBookSection'
 import { fetchMyProfile, updateMyProfile } from './api'
 
 export function ProfilePage() {
   const { user } = useAuth()
+  const { t } = useLanguage()
 
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
@@ -71,15 +73,12 @@ export function ProfilePage() {
     <div className="flex flex-col gap-6">
       <section aria-labelledby="profile-heading" className="rounded-lg border border-line bg-card p-6">
         <h2 id="profile-heading" className="text-2xl font-semibold tracking-tight">
-          Your profile
+          {t('profile.heading')}
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          Keep your contact details accurate. Private contact information is never shared publicly on
-          listings.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('profile.subtitle')}</p>
 
         {loading ? (
-          <p className="mt-4 text-sm text-muted">Loading profile...</p>
+          <p className="mt-4 text-sm text-muted">{t('profile.loading')}</p>
         ) : loadError ? (
           <p role="alert" className="mt-4 text-sm text-clay">
             {loadError}
@@ -106,7 +105,7 @@ export function ProfilePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="profile-name" className="block text-sm font-medium">
-                  Full name
+                  {t('auth.fullName')}
                 </label>
                 <input
                   id="profile-name"
@@ -120,7 +119,7 @@ export function ProfilePage() {
 
               <div>
                 <label htmlFor="profile-phone" className="block text-sm font-medium">
-                  Phone (optional)
+                  {t('profile.phone')}
                 </label>
                 <input
                   id="profile-phone"
@@ -135,7 +134,7 @@ export function ProfilePage() {
             {user?.role === 'farmer' ? (
               <div>
                 <label htmlFor="profile-farm" className="block text-sm font-medium">
-                  Farm name (optional)
+                  {t('profile.farmName')}
                 </label>
                 <input
                   id="profile-farm"
@@ -149,7 +148,7 @@ export function ProfilePage() {
 
             <div>
               <label htmlFor="profile-bio" className="block text-sm font-medium">
-                Bio / notes (optional)
+                {t('profile.bio')}
               </label>
               <textarea
                 id="profile-bio"
@@ -166,7 +165,7 @@ export function ProfilePage() {
                 disabled={saving}
                 className="rounded-md bg-field px-4 py-2 text-sm font-semibold text-white hover:bg-field-dark disabled:opacity-60"
               >
-                {saving ? 'Saving...' : 'Save profile'}
+                {saving ? t('profile.saving') : t('profile.save')}
               </button>
             </div>
           </form>

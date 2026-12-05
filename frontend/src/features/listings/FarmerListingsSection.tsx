@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { FarmerMandiPriceHelper } from '../pricing/FarmerMandiPriceHelper'
 import {
   createFarmerListing,
@@ -47,6 +48,7 @@ const EMPTY_FORM: ListingFormState = {
 }
 
 export function FarmerListingsSection() {
+  const { t, translateProduct, translateUnit } = useLanguage()
   const [products, setProducts] = useState<Product[]>([])
   const [listings, setListings] = useState<FarmerListing[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
@@ -238,20 +240,16 @@ export function FarmerListingsSection() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 id="farmer-listings-heading" className="text-lg font-semibold">
-            Your produce listings
+            {t('listings.farmerHeading')}
           </h3>
-          <p className="mt-1 text-sm text-muted">
-            Publish produce with explicit units and stock. New listings start in{' '}
-            <span className="font-medium text-ink">Pending admin review</span> before consumers can
-            see them.
-          </p>
+          <p className="mt-1 text-sm text-muted">{t('listings.farmerSubtitle')}</p>
         </div>
         <button
           type="button"
           onClick={openCreateForm}
           className="rounded-md bg-field px-3.5 py-2 text-sm font-semibold text-white hover:bg-field-dark"
         >
-          New listing
+          {t('listings.newListing')}
         </button>
       </div>
 
@@ -275,7 +273,7 @@ export function FarmerListingsSection() {
         >
           <div className="flex items-center justify-between">
             <h4 className="text-base font-semibold">
-              {editingId ? 'Edit listing' : 'Create produce listing'}
+              {editingId ? t('listings.editTitle') : t('listings.createTitle')}
             </h4>
             <button
               type="button"
@@ -285,7 +283,7 @@ export function FarmerListingsSection() {
               }}
               className="text-sm font-medium text-muted hover:text-ink"
             >
-              Cancel
+              {t('listings.cancel')}
             </button>
           </div>
 
@@ -299,7 +297,7 @@ export function FarmerListingsSection() {
             {!editingId ? (
               <div>
                 <label htmlFor="listing-product" className="block text-sm font-medium text-ink">
-                  Produce item
+                  {t('listings.produceItem')}
                 </label>
                 <select
                   id="listing-product"
@@ -316,11 +314,11 @@ export function FarmerListingsSection() {
                   className="mt-1 w-full rounded-md border border-line bg-card px-3 py-2 text-sm"
                 >
                   <option value="" disabled>
-                    Select produce...
+                    {t('listings.selectProduce')}
                   </option>
                   {products.map((product) => (
                     <option key={product.id} value={product.id}>
-                      {product.name} ({product.category})
+                      {translateProduct(product.slug, product.name)} ({product.category})
                     </option>
                   ))}
                 </select>
@@ -329,7 +327,7 @@ export function FarmerListingsSection() {
 
             <div>
               <label htmlFor="listing-title" className="block text-sm font-medium text-ink">
-                Listing title
+                {t('listings.title')}
               </label>
               <input
                 id="listing-title"
@@ -346,7 +344,7 @@ export function FarmerListingsSection() {
 
             <div>
               <label htmlFor="listing-price" className="block text-sm font-medium text-ink">
-                Price (INR per unit)
+                {t('listings.price')}
               </label>
               <input
                 id="listing-price"
@@ -362,7 +360,7 @@ export function FarmerListingsSection() {
 
             <div>
               <label htmlFor="listing-unit" className="block text-sm font-medium text-ink">
-                Unit
+                {t('listings.unit')}
               </label>
               <select
                 id="listing-unit"
@@ -374,7 +372,7 @@ export function FarmerListingsSection() {
               >
                 {PRODUCE_UNITS.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {translateUnit(option.value)}
                   </option>
                 ))}
               </select>

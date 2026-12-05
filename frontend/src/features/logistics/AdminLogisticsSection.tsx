@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { listOrders } from '../orders/api'
 import type { OrderRecord } from '../orders/types'
 import {
@@ -26,6 +27,7 @@ function toLocalDateTimeValue(date: Date): string {
 }
 
 export function AdminLogisticsSection() {
+  const { t } = useLanguage()
   const [areas, setAreas] = useState<ServiceArea[]>([])
   const [batches, setBatches] = useState<DeliveryBatch[]>([])
   const [orders, setOrders] = useState<OrderRecord[]>([])
@@ -231,7 +233,7 @@ export function AdminLogisticsSection() {
     >
       <div>
         <h3 id="admin-logistics-heading" className="text-lg font-semibold text-ink">
-          Shared-delivery logistics & feasibility operations
+          {t('admin.logisticsHeading')}
         </h3>
         <p className="mt-1 text-sm text-muted">
           Orders can join a shared-delivery batch only after passing all 6 transparent feasibility
@@ -645,7 +647,7 @@ export function AdminLogisticsSection() {
                         }
                         className="rounded border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink hover:bg-line/30"
                       >
-                        {openMapBatchId === batch.id ? 'Hide dispatch map' : 'View dispatch map'}
+                        {openMapBatchId === batch.id ? t('admin.hideMap') : t('admin.viewMap')}
                       </button>
                       {batch.status === 'assigned' ? (
                         <button

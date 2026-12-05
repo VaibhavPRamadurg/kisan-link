@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { listProducts } from '../listings/api'
 import { formatMoneyMinor, parseMajorToMinor, PRODUCE_UNITS } from '../listings/format'
 import type { ProduceUnit, Product } from '../listings/types'
@@ -42,6 +43,7 @@ function toLocalDateTimeInputValue(date: Date): string {
 }
 
 export function AdminPricingSection() {
+  const { t } = useLanguage()
   const [products, setProducts] = useState<Product[]>([])
   const [sources, setSources] = useState<PriceSource[]>([])
   const [recentObservations, setRecentObservations] = useState<PriceObservation[]>([])
@@ -221,7 +223,7 @@ export function AdminPricingSection() {
     >
       <div>
         <h3 id="admin-pricing-heading" className="text-lg font-semibold">
-          Market price ingestion (audited)
+          {t('admin.pricingHeading')}
         </h3>
         <p className="mt-1 text-sm text-muted">
           Register price sources and append market observations with explicit provenance. Estimates

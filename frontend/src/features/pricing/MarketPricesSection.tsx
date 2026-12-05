@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { listProducts } from '../listings/api'
 import type { ProduceUnit, Product } from '../listings/types'
 import { getProductPriceSummary, listPublicPrices } from './api'
@@ -19,6 +20,7 @@ const NORMALIZABLE_UNITS: { value: '' | ProduceUnit; label: string }[] = [
 ]
 
 export function MarketPricesSection() {
+  const { t, translateProduct } = useLanguage()
   const [products, setProducts] = useState<Product[]>([])
   const [selectedProductId, setSelectedProductId] = useState('')
   const [statusFilter, setStatusFilter] = useState<'' | PriceVerificationStatus>('')
@@ -108,20 +110,16 @@ export function MarketPricesSection() {
     >
       <div>
         <h3 id="market-prices-heading" className="text-lg font-semibold text-ink">
-          Market price intelligence (with provenance)
+          {t('prices.heading')}
         </h3>
-        <p className="mt-1 text-sm text-muted">
-          Every price displays its source, market location, observation time, currency, unit, and
-          truthfulness status. Verified quotes, estimates, stale observations, and demo samples are
-          never mixed.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('prices.subtitle')}</p>
       </div>
 
       <search className="mt-4">
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="flex flex-col gap-1">
             <label htmlFor="price-filter-product" className="text-xs font-medium text-muted">
-              Produce item
+              {t('prices.produceItem')}
             </label>
             <select
               id="price-filter-product"
@@ -133,10 +131,10 @@ export function MarketPricesSection() {
               }}
               className="rounded-md border border-line bg-paper px-3 py-2 text-sm"
             >
-              <option value="">All produce items</option>
+              <option value="">{t('prices.allProduce')}</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.category})
+                  {translateProduct(p.slug, p.name)} ({p.category})
                 </option>
               ))}
             </select>

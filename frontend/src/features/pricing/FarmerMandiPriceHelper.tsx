@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { useLanguage } from '../i18n/useLanguage'
 import { formatMoneyMinor } from '../listings/format'
 import type { ProduceUnit } from '../listings/types'
 import { getProductPriceSummary } from './api'
@@ -17,6 +18,7 @@ export function FarmerMandiPriceHelper({
   unit,
   onApplyPrice,
 }: FarmerMandiPriceHelperProps) {
+  const { t } = useLanguage()
   const [summary, setSummary] = useState<ProductPriceSummary | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -62,7 +64,7 @@ export function FarmerMandiPriceHelper({
   if (!verified && !fallbackObs) {
     return (
       <div className="sm:col-span-2 rounded-md border border-dashed border-line bg-card px-3 py-2 text-xs text-muted">
-        No mandi price observations recorded for this crop yet. Enter your asking price manually.
+        {t('prices.noMandiRef')}
       </div>
     )
   }
@@ -101,7 +103,7 @@ export function FarmerMandiPriceHelper({
         <div>
           <p className="font-semibold">
             {verified
-              ? `Verified Mandi Reference · ${obs.market_name} (${obs.district}, ${obs.state})`
+              ? `${t('prices.verifiedMandiRef')} · ${obs.market_name} (${obs.district}, ${obs.state})`
               : `Reference Price (${obs.verification_status.toUpperCase()} — not verified) · ${obs.market_name}`}
           </p>
           <p className="mt-0.5">
@@ -111,8 +113,8 @@ export function FarmerMandiPriceHelper({
                 ? `${formatMoneyMinor(effectiveMinor, obs.currency)} / ${unit}`
                 : `${formatMoneyMinor(obs.price_minor, obs.currency)} / ${obs.unit}`}
             </span>
-            {minQtl && maxQtl ? ` · Mandi range: ₹${minQtl}–₹${maxQtl}/quintal` : ''} · Source:{' '}
-            {obs.source_name} ({formatObservedTimestamp(obs.observed_at)})
+            {minQtl && maxQtl ? ` · Mandi range: ₹${minQtl}–₹${maxQtl}/quintal` : ''} ·{' '}
+            {t('prices.source')} {obs.source_name} ({formatObservedTimestamp(obs.observed_at)})
           </p>
         </div>
         {effectiveMajor ? (
@@ -121,7 +123,7 @@ export function FarmerMandiPriceHelper({
             onClick={() => onApplyPrice(effectiveMajor)}
             className="rounded-md border border-field bg-card px-2.5 py-1 text-xs font-semibold text-field-dark hover:bg-field/10"
           >
-            Use ₹{effectiveMajor}/{unit}
+            {t('prices.applyPrice', { amount: effectiveMajor, unit })}
           </button>
         ) : null}
       </div>

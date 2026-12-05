@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { formatMoneyMinor } from '../listings/format'
 import { fetchFarmerAnalyticsSummary } from './api'
 import type { FarmerAnalyticsSummary } from './types'
 
 export function FarmerAnalyticsSection() {
+  const { t } = useLanguage()
   const [summary, setSummary] = useState<FarmerAnalyticsSummary | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -36,7 +38,7 @@ export function FarmerAnalyticsSection() {
       className="rounded-lg border border-line bg-card p-6"
     >
       <h3 id="farmer-analytics-heading" className="text-lg font-semibold text-ink">
-        Farm overview (aggregate metrics)
+        {t('analytics.farmerHeading')}
       </h3>
 
       {error ? (

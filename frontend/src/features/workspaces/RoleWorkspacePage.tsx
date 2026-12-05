@@ -18,6 +18,8 @@ import { FarmerAnalyticsSection } from '../analytics/FarmerAnalyticsSection'
 import type { UserRole } from '../auth/types'
 import { useAuth } from '../auth/useAuth'
 import { CropIdentificationSection } from '../cropId/CropIdentificationSection'
+import type { TranslationKey } from '../i18n/translations/en'
+import { useLanguage } from '../i18n/useLanguage'
 import { AdminModerationSection } from '../listings/AdminModerationSection'
 import { ConsumerCatalogSection } from '../listings/ConsumerCatalogSection'
 import { FarmerListingsSection } from '../listings/FarmerListingsSection'
@@ -31,69 +33,67 @@ import { MarketPricesSection } from '../pricing/MarketPricesSection'
 
 interface TabDef {
   id: string
-  label: string
+  labelKey: TranslationKey
   icon: typeof Sprout
 }
 
 interface WorkspaceConfig {
-  heading: string
-  summary: string
+  headingKey: TranslationKey
+  summaryKey: TranslationKey
   defaultTab: string
   tabs: TabDef[]
 }
 
 const WORKSPACES: Record<UserRole, WorkspaceConfig> = {
   farmer: {
-    heading: 'Farmer Portal',
-    summary:
-      'Publish produce with verified Agmarknet mandi benchmarks, fulfill consumer orders, and test AI crop identification.',
+    headingKey: 'ws.farmer.heading',
+    summaryKey: 'ws.farmer.summary',
     defaultTab: 'listings',
     tabs: [
-      { id: 'listings', label: 'Listings & Overview', icon: Sprout },
-      { id: 'prices', label: 'Live Mandi Prices', icon: TrendingUp },
-      { id: 'orders', label: 'Incoming Orders', icon: Package },
-      { id: 'crop-id', label: 'Crop AI Scanner', icon: Camera },
-      { id: 'inbox', label: 'Inbox', icon: Bell },
-      { id: 'all', label: 'All Views', icon: LayoutGrid },
+      { id: 'listings', labelKey: 'tab.listings', icon: Sprout },
+      { id: 'prices', labelKey: 'tab.prices', icon: TrendingUp },
+      { id: 'orders', labelKey: 'tab.orders', icon: Package },
+      { id: 'crop-id', labelKey: 'tab.cropId', icon: Camera },
+      { id: 'inbox', labelKey: 'tab.inbox', icon: Bell },
+      { id: 'all', labelKey: 'tab.all', icon: LayoutGrid },
     ],
   },
   consumer: {
-    heading: 'Consumer Marketplace',
-    summary:
-      'Browse admin-approved local produce, compare against real Agmarknet mandi rates, and track orders & shared delivery.',
+    headingKey: 'ws.consumer.heading',
+    summaryKey: 'ws.consumer.summary',
     defaultTab: 'catalog',
     tabs: [
-      { id: 'catalog', label: 'Browse Produce', icon: ShoppingBag },
-      { id: 'orders', label: 'Cart & Orders', icon: Package },
-      { id: 'prices', label: 'Live Mandi Prices', icon: TrendingUp },
-      { id: 'inbox', label: 'Inbox', icon: Bell },
-      { id: 'all', label: 'All Views', icon: LayoutGrid },
+      { id: 'catalog', labelKey: 'tab.catalog', icon: ShoppingBag },
+      { id: 'orders', labelKey: 'tab.cartOrders', icon: Package },
+      { id: 'prices', labelKey: 'tab.prices', icon: TrendingUp },
+      { id: 'inbox', labelKey: 'tab.inbox', icon: Bell },
+      { id: 'all', labelKey: 'tab.all', icon: LayoutGrid },
     ],
   },
   admin: {
-    heading: 'Administrator Operations',
-    summary:
-      'Sync daily Agmarknet mandi prices, moderate listings, coordinate OpenStreetMap shared delivery, and review immutable audit trails.',
+    headingKey: 'ws.admin.heading',
+    summaryKey: 'ws.admin.summary',
     defaultTab: 'overview',
     tabs: [
-      { id: 'overview', label: 'Analytics & Audit', icon: BarChart3 },
-      { id: 'moderation', label: 'Moderation', icon: CheckSquare },
-      { id: 'pricing', label: 'Mandi Prices & Sync', icon: TrendingUp },
-      { id: 'logistics', label: 'Delivery & Map', icon: Truck },
-      { id: 'orders', label: 'Orders', icon: Package },
-      { id: 'inbox', label: 'Inbox', icon: Bell },
-      { id: 'all', label: 'All Views', icon: LayoutGrid },
+      { id: 'overview', labelKey: 'tab.overview', icon: BarChart3 },
+      { id: 'moderation', labelKey: 'tab.moderation', icon: CheckSquare },
+      { id: 'pricing', labelKey: 'tab.adminPricing', icon: TrendingUp },
+      { id: 'logistics', labelKey: 'tab.logistics', icon: Truck },
+      { id: 'orders', labelKey: 'tab.adminOrders', icon: Package },
+      { id: 'inbox', labelKey: 'tab.inbox', icon: Bell },
+      { id: 'all', labelKey: 'tab.all', icon: LayoutGrid },
     ],
   },
 }
 
 export function RoleWorkspacePage({ role }: { role: UserRole }) {
   const { user } = useAuth()
+  const { t, translateRole } = useLanguage()
   const [searchParams, setSearchParams] = useSearchParams()
   const config = WORKSPACES[role]
 
   const requestedTab = searchParams.get('tab')
-  const validTabIds = new Set(config.tabs.map((t) => t.id))
+  const validTabIds = new Set(config.tabs.map((tab) => tab.id))
   const activeTab =
     requestedTab && validTabIds.has(requestedTab) ? requestedTab : config.defaultTab
 
@@ -103,7 +103,6 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Role Header Card */}
       <section
         aria-labelledby="workspace-heading"
         className="rounded-2xl border border-line bg-card p-6 shadow-xs"
@@ -111,12 +110,12 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-field/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-field-dark">
-              {role} portal
+              {t('ws.portalBadge', { role: translateRole(role) })}
             </span>
             <h1 id="workspace-heading" className="mt-2 text-2xl font-bold tracking-tight text-ink">
-              {config.heading}
+              {t(config.headingKey)}
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-muted">{config.summary}</p>
+            <p className="mt-1 max-w-2xl text-sm text-muted">{t(config.summaryKey)}</p>
           </div>
 
           {user ? (
@@ -128,16 +127,15 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
                 className="inline-flex items-center gap-1 font-semibold text-field hover:underline"
               >
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                Manage profile &amp; map pin
+                {t('ws.manageProfilePin')}
               </Link>
             </div>
           ) : null}
         </div>
 
-        {/* Accessible Role Tabs */}
         <div
           role="tablist"
-          aria-label={`${config.heading} sections`}
+          aria-label={`${t(config.headingKey)} sections`}
           className="mt-5 flex flex-wrap gap-1.5 border-t border-line pt-4"
         >
           {config.tabs.map((tab) => {
@@ -157,14 +155,13 @@ export function RoleWorkspacePage({ role }: { role: UserRole }) {
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                {tab.label}
+                {t(tab.labelKey)}
               </button>
             )
           })}
         </div>
       </section>
 
-      {/* Active Role Tab Panel */}
       <div role="tabpanel" className="flex flex-col gap-6">
         {role === 'farmer' ? (
           <>

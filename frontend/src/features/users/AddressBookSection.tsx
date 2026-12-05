@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { LocationPickerMap } from '../maps/LocationPickerMap'
 import { createMyAddress, deleteMyAddress, fetchMyAddresses, updateMyAddress } from './api'
 import type { Address } from './types'
@@ -32,6 +33,7 @@ const EMPTY_FORM: AddressFormState = {
 }
 
 export function AddressBookSection() {
+  const { t } = useLanguage()
   const [addresses, setAddresses] = useState<Address[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -129,24 +131,18 @@ export function AddressBookSection() {
   return (
     <section aria-labelledby="addresses-heading" className="rounded-lg border border-line bg-card p-6">
       <h3 id="addresses-heading" className="text-xl font-semibold tracking-tight">
-        Saved addresses
+        {t('addr.heading')}
       </h3>
-      <p className="mt-1 text-sm text-muted">
-        Used for farm pickup or consumer delivery. Optional map coordinates support admin
-        shared-delivery coordination — exact farm coordinates are never exposed publicly to
-        consumers.
-      </p>
+      <p className="mt-1 text-sm text-muted">{t('addr.subtitle')}</p>
 
       {loading ? (
-        <p className="mt-4 text-sm text-muted">Loading addresses...</p>
+        <p className="mt-4 text-sm text-muted">{t('addr.loading')}</p>
       ) : loadError ? (
         <p role="alert" className="mt-4 text-sm text-clay">
           {loadError}
         </p>
       ) : addresses.length === 0 ? (
-        <p className="mt-4 rounded-md bg-paper px-3 py-2 text-sm text-muted">
-          No addresses saved yet. Add one below.
-        </p>
+        <p className="mt-4 rounded-md bg-paper px-3 py-2 text-sm text-muted">{t('addr.empty')}</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {addresses.map((addr) => (
@@ -159,7 +155,7 @@ export function AddressBookSection() {
                   <span className="font-semibold text-ink">{addr.label}</span>
                   {addr.is_default ? (
                     <span className="rounded bg-field/15 px-2 py-0.5 text-xs font-semibold text-field-dark">
-                      Default
+                      {t('addr.default')}
                     </span>
                   ) : null}
                 </div>
@@ -183,7 +179,7 @@ export function AddressBookSection() {
                     onClick={() => void handleSetDefault(addr.id)}
                     className="rounded-md border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-line/30"
                   >
-                    Make default
+                    {t('addr.makeDefault')}
                   </button>
                 ) : null}
                 <button
@@ -191,7 +187,7 @@ export function AddressBookSection() {
                   onClick={() => void handleDelete(addr.id)}
                   className="rounded-md border border-clay/40 bg-card px-2.5 py-1 text-xs font-medium text-clay hover:bg-clay/10"
                 >
-                  Delete
+                  {t('addr.delete')}
                 </button>
               </div>
             </li>
@@ -200,7 +196,7 @@ export function AddressBookSection() {
       )}
 
       <form onSubmit={handleAdd} className="mt-6 border-t border-line pt-5" noValidate>
-        <h4 className="text-base font-semibold">Add an address</h4>
+        <h4 className="text-base font-semibold">{t('addr.addHeading')}</h4>
 
         {formError ? (
           <div
@@ -222,7 +218,7 @@ export function AddressBookSection() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="addr-label" className="block text-sm font-medium">
-              Label
+              {t('addr.label')}
             </label>
             <input
               id="addr-label"
@@ -237,7 +233,7 @@ export function AddressBookSection() {
 
           <div>
             <label htmlFor="addr-postal" className="block text-sm font-medium">
-              Postal code
+              {t('addr.postal')}
             </label>
             <input
               id="addr-postal"
@@ -251,7 +247,7 @@ export function AddressBookSection() {
 
           <div className="sm:col-span-2">
             <label htmlFor="addr-line1" className="block text-sm font-medium">
-              Address line 1
+              {t('addr.line1')}
             </label>
             <input
               id="addr-line1"
@@ -265,7 +261,7 @@ export function AddressBookSection() {
 
           <div className="sm:col-span-2">
             <label htmlFor="addr-line2" className="block text-sm font-medium">
-              Address line 2 (optional)
+              {t('addr.line2')}
             </label>
             <input
               id="addr-line2"
@@ -278,7 +274,7 @@ export function AddressBookSection() {
 
           <div>
             <label htmlFor="addr-city" className="block text-sm font-medium">
-              City / Village
+              {t('addr.city')}
             </label>
             <input
               id="addr-city"
@@ -292,7 +288,7 @@ export function AddressBookSection() {
 
           <div>
             <label htmlFor="addr-district" className="block text-sm font-medium">
-              District
+              {t('addr.district')}
             </label>
             <input
               id="addr-district"
@@ -306,7 +302,7 @@ export function AddressBookSection() {
 
           <div>
             <label htmlFor="addr-state" className="block text-sm font-medium">
-              State
+              {t('addr.state')}
             </label>
             <input
               id="addr-state"
@@ -325,7 +321,7 @@ export function AddressBookSection() {
                 checked={form.is_default}
                 onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
               />
-              Set as default address
+              {t('addr.setDefault')}
             </label>
           </div>
 
@@ -342,7 +338,7 @@ export function AddressBookSection() {
 
           <div>
             <label htmlFor="addr-lat" className="block text-sm font-medium">
-              Latitude (optional)
+              {t('addr.lat')}
             </label>
             <input
               id="addr-lat"
@@ -357,7 +353,7 @@ export function AddressBookSection() {
 
           <div>
             <label htmlFor="addr-lng" className="block text-sm font-medium">
-              Longitude (optional)
+              {t('addr.lng')}
             </label>
             <input
               id="addr-lng"
@@ -376,7 +372,7 @@ export function AddressBookSection() {
           disabled={saving}
           className="mt-4 rounded-md bg-field px-4 py-2 text-sm font-semibold text-white hover:bg-field-dark disabled:opacity-60"
         >
-          {saving ? 'Saving address...' : 'Add address'}
+          {saving ? t('addr.saving') : t('addr.submit')}
         </button>
       </form>
     </section>

@@ -1,6 +1,7 @@
 import L from 'leaflet'
 import { useEffect, useRef, useState } from 'react'
 
+import { useLanguage } from '../i18n/useLanguage'
 import {
   createMapPinIcon,
   INDIA_DEFAULT_CENTER,
@@ -31,6 +32,7 @@ export function LocationPickerMap({
 
   const [locating, setLocating] = useState(false)
   const [geoMessage, setGeoMessage] = useState<string | null>(null)
+  const { t } = useLanguage()
 
   useEffect(() => {
     onSelectRef.current = onSelect
@@ -140,11 +142,8 @@ export function LocationPickerMap({
     <div className="rounded-md border border-line bg-paper p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium text-ink">Pin location on OpenStreetMap (optional)</p>
-          <p className="text-xs text-muted">
-            Click anywhere on the map or drag the pin to set coordinates, or type latitude/longitude
-            below.
-          </p>
+          <p className="text-sm font-medium text-ink">{t('map.pickerTitle')}</p>
+          <p className="text-xs text-muted">{t('map.pickerHint')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -153,7 +152,7 @@ export function LocationPickerMap({
             disabled={locating}
             className="rounded-md border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-line/30 disabled:opacity-60"
           >
-            {locating ? 'Locating…' : 'Use my current location'}
+            {locating ? t('map.locating') : t('map.useLocation')}
           </button>
           {hasCoords ? (
             <button
@@ -164,7 +163,7 @@ export function LocationPickerMap({
               }}
               className="rounded-md border border-clay/40 bg-card px-2.5 py-1 text-xs font-medium text-clay hover:bg-clay/10"
             >
-              Clear pin
+              {t('map.clearPin')}
             </button>
           ) : null}
         </div>
@@ -179,10 +178,7 @@ export function LocationPickerMap({
 
       <div aria-live="polite" className="mt-2 text-xs text-muted">
         {geoMessage ? <p className="font-medium text-field-dark">{geoMessage}</p> : null}
-        <p className="mt-1">
-          Privacy note: exact farm pickup coordinates are used only for admin shared-delivery
-          coordination and are never shown publicly on produce listings.
-        </p>
+        <p className="mt-1">{t('map.privacyNote')}</p>
       </div>
     </div>
   )

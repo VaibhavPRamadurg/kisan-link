@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { formatMoneyMinor } from '../listings/format'
 import { cancelOrder, listOrders } from './api'
 import {
@@ -20,6 +21,7 @@ const ALL_STATUSES: OrderStatus[] = [
 ]
 
 export function AdminOrdersSection() {
+  const { t } = useLanguage()
   const [statusFilter, setStatusFilter] = useState<'' | OrderStatus>('')
   const [orders, setOrders] = useState<OrderRecord[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
@@ -89,7 +91,7 @@ export function AdminOrdersSection() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 id="admin-orders-heading" className="text-lg font-semibold text-ink">
-            Order operations (simulated payments)
+            {t('orders.adminHeading')}
           </h3>
           <p className="mt-1 text-sm text-muted">
             Monitor consumer orders, simulated payment status, and perform audited cancellations.

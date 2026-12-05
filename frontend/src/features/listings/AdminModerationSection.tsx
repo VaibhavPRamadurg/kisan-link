@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { listAdminListings, moderateAdminListing } from './api'
 import { AVAILABILITY_LABELS, formatMoneyMinor, MODERATION_LABELS } from './format'
 import type { AdminListing, AdminModerationAction, ListingModerationStatus } from './types'
 
 export function AdminModerationSection() {
+  const { t } = useLanguage()
   const [filterStatus, setFilterStatus] = useState<ListingModerationStatus | ''>('pending_review')
   const [listings, setListings] = useState<AdminListing[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
@@ -95,7 +97,7 @@ export function AdminModerationSection() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 id="admin-moderation-heading" className="text-lg font-semibold">
-            Listing moderation queue
+            {t('admin.modHeading')}
           </h3>
           <p className="mt-1 text-sm text-muted">
             Every approval, rejection, or admin pause is recorded in the audit log. A reason is

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import {
   fetchCropProviderStatus,
   listCropIdentifications,
@@ -62,6 +63,7 @@ function formatTimestamp(iso: string): string {
 }
 
 export function CropIdentificationSection() {
+  const { t } = useLanguage()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [consentAccepted, setConsentAccepted] = useState(false)
@@ -174,14 +176,10 @@ export function CropIdentificationSection() {
     >
       <div>
         <h3 id="crop-id-heading" className="text-lg font-semibold text-ink">
-          {isGeminiActive
-            ? 'Crop identification (Gemini Vision AI — unverified)'
-            : 'Crop identification (demo foundation)'}
+          {isGeminiActive ? t('cropId.aiHeading') : t('cropId.demoHeading')}
         </h3>
         <p className="mt-1 text-sm text-muted">
-          {isGeminiActive
-            ? 'Upload a crop or produce photo for an AI-assisted visual identification suggestion.'
-            : 'Upload a crop photo to test the access-controlled intake workflow.'}
+          {isGeminiActive ? t('cropId.aiSubtitle') : t('cropId.demoSubtitle')}
         </p>
       </div>
 
@@ -201,7 +199,7 @@ export function CropIdentificationSection() {
           role="note"
           className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
         >
-          <p className="font-semibold">Demo placeholder mode — no trained AI model is active</p>
+          <p className="font-semibold">{t('cropId.demoBannerTitle')}</p>
           <p className="mt-1 text-xs">
             Outputs returned right now are clearly labelled demo placeholders or unavailable states.
             Kisan Link does not perform pest or disease diagnosis and does not provide agricultural
@@ -216,7 +214,7 @@ export function CropIdentificationSection() {
         className="mt-5 flex flex-col gap-4 rounded-md border border-line bg-paper p-4"
       >
         <h4 id="crop-id-form-heading" className="text-base font-semibold text-ink">
-          Submit a crop photo
+          {t('cropId.submitHeading')}
         </h4>
 
         <fieldset className="flex flex-col gap-3">
@@ -224,7 +222,7 @@ export function CropIdentificationSection() {
 
           <div className="flex flex-col gap-1">
             <label htmlFor="crop-id-file" className="text-sm font-medium text-ink">
-              Crop image (JPEG, PNG, or WebP, max 5 MiB) <span aria-hidden="true">*</span>
+              {t('cropId.fileLabel')} <span aria-hidden="true">*</span>
             </label>
             <input
               ref={fileInputRef}
@@ -285,12 +283,12 @@ export function CropIdentificationSection() {
           disabled={submitting}
           className="self-start rounded-md bg-field px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
-          {submitting ? 'Uploading…' : 'Submit crop photo'}
+          {submitting ? t('cropId.uploading') : t('cropId.submitBtn')}
         </button>
       </form>
 
       <div className="mt-6">
-        <h4 className="text-sm font-semibold text-ink">Your recent crop identification history</h4>
+        <h4 className="text-sm font-semibold text-ink">{t('cropId.historyHeading')}</h4>
 
         {loadError ? (
           <p
@@ -377,7 +375,7 @@ export function CropIdentificationSection() {
                         to="/farmer?tab=listings"
                         className="inline-flex items-center rounded-md border border-field/40 bg-card px-3 py-1 text-xs font-semibold text-field-dark hover:bg-field hover:text-white"
                       >
-                        List this crop in Marketplace →
+                        {t('cropId.listThisCrop')}
                       </Link>
                     </div>
                   ) : null}

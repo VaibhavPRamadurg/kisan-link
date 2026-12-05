@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { formatMoneyMinor } from '../listings/format'
 import { OrderDeliveryStatusBadge } from '../logistics/OrderDeliveryStatus'
 import { listOrders, transitionOrderStatus } from './api'
@@ -18,6 +19,7 @@ const NEXT_FULFILLMENT_STEP: Partial<Record<OrderStatus, { target: OrderStatus; 
   }
 
 export function FarmerOrdersSection() {
+  const { t } = useLanguage()
   const [orders, setOrders] = useState<OrderRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -67,7 +69,7 @@ export function FarmerOrdersSection() {
       className="rounded-lg border border-line bg-card p-6"
     >
       <h3 id="farmer-orders-heading" className="text-lg font-semibold text-ink">
-        Incoming produce orders (fulfillment)
+        {t('orders.farmerHeading')}
       </h3>
       <p className="mt-1 text-sm text-muted">
         Orders containing your produce listings appear here. Advance fulfillment only after

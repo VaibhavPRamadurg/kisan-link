@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { fetchAgmarknetStatus, syncAgmarknetPrices } from './api'
 import type { AgmarknetStatus, AgmarknetSyncSummary } from './types'
 
 export function AgmarknetSyncPanel({ onSynced }: { onSynced?: () => void }) {
+  const { t } = useLanguage()
   const [status, setStatus] = useState<AgmarknetStatus | null>(null)
   const [stateFilter, setStateFilter] = useState('')
   const [districtFilter, setDistrictFilter] = useState('')
@@ -62,7 +64,7 @@ export function AgmarknetSyncPanel({ onSynced }: { onSynced?: () => void }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h4 id="agmarknet-sync-heading" className="text-base font-semibold text-ink">
-            Sync live Govt. of India mandi prices (Agmarknet / data.gov.in)
+            {t('admin.agmHeading')}
           </h4>
           <p className="mt-0.5 text-xs text-muted">
             Pulls real daily wholesale min/modal/max prices directly from Ministry of Agriculture
@@ -144,7 +146,7 @@ export function AgmarknetSyncPanel({ onSynced }: { onSynced?: () => void }) {
           disabled={syncing}
           className="rounded-md bg-field px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-field-dark disabled:opacity-60"
         >
-          {syncing ? 'Syncing from Agmarknet…' : 'Sync live mandi prices'}
+          {syncing ? t('admin.agmSyncing') : t('admin.agmSyncBtn')}
         </button>
         {status && !status.is_configured ? (
           <p className="text-xs text-muted">

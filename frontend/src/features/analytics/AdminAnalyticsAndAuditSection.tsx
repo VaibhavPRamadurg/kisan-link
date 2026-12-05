@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import { formatMoneyMinor } from '../listings/format'
 import { fetchAdminAnalyticsSummary, listAdminAuditEvents, listAdminUsers } from './api'
 import type { AdminAnalyticsSummary, AdminUserSummary, AuditEventItem } from './types'
@@ -19,6 +20,7 @@ function formatTime(iso: string): string {
 }
 
 export function AdminAnalyticsAndAuditSection() {
+  const { t } = useLanguage()
   const [summary, setSummary] = useState<AdminAnalyticsSummary | null>(null)
   const [users, setUsers] = useState<AdminUserSummary[]>([])
   const [auditItems, setAuditItems] = useState<AuditEventItem[]>([])
@@ -71,7 +73,7 @@ export function AdminAnalyticsAndAuditSection() {
       className="rounded-lg border border-line bg-card p-6"
     >
       <h3 id="admin-analytics-heading" className="text-lg font-semibold text-ink">
-        Platform aggregate analytics & immutable audit log
+        {t('analytics.adminHeading')}
       </h3>
 
       {error ? (

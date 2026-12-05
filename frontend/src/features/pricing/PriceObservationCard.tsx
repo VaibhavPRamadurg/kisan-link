@@ -1,11 +1,7 @@
-import { formatMoneyMinor, PRODUCE_UNITS } from '../listings/format'
-import type { ProduceUnit } from '../listings/types'
+import { useLanguage } from '../i18n/useLanguage'
+import { formatMoneyMinor } from '../listings/format'
 import { formatObservedTimestamp, FRESHNESS_BADGES, VERIFICATION_BADGES } from './format'
 import type { PriceObservation } from './types'
-
-const UNIT_LABEL_MAP: Record<ProduceUnit, string> = Object.fromEntries(
-  PRODUCE_UNITS.map((item) => [item.value, item.label]),
-) as Record<ProduceUnit, string>
 
 export function PriceObservationCard({
   observation,
@@ -14,6 +10,7 @@ export function PriceObservationCard({
   observation: PriceObservation
   headingPrefix?: string
 }) {
+  const { t, translateProduct, translateUnit } = useLanguage()
   const verBadge = VERIFICATION_BADGES[observation.verification_status]
   const freshBadge = FRESHNESS_BADGES[observation.freshness_status]
   const hasNormalized =
@@ -30,7 +27,9 @@ export function PriceObservationCard({
               {headingPrefix}
             </p>
           ) : null}
-          <h4 className="text-base font-semibold text-ink">{observation.product_name}</h4>
+          <h4 className="text-base font-semibold text-ink">
+            {translateProduct(observation.product_slug, observation.product_name)}
+          </h4>
           <p className="mt-0.5 text-sm text-muted">
             {observation.market_name} · {observation.district}, {observation.state}
           </p>
@@ -41,13 +40,14 @@ export function PriceObservationCard({
             {formatMoneyMinor(observation.price_minor, observation.currency)}
             <span className="text-xs font-normal text-muted">
               {' '}
-              / {UNIT_LABEL_MAP[observation.unit]} ({observation.currency})
+              / {translateUnit(observation.unit)} ({observation.currency})
             </span>
           </p>
           {hasNormalized && observation.display_price_minor !== null && observation.display_unit ? (
             <p className="text-xs text-muted">
-              Normalized: {formatMoneyMinor(observation.display_price_minor, observation.currency)}{' '}
-              / {UNIT_LABEL_MAP[observation.display_unit]}
+              {t('prices.normalized')}{' '}
+              {formatMoneyMinor(observation.display_price_minor, observation.currency)} /{' '}
+              {translateUnit(observation.display_unit)}
             </p>
           ) : null}
         </div>
@@ -67,11 +67,11 @@ export function PriceObservationCard({
 
       <dl className="mt-3 grid gap-2 text-xs text-muted sm:grid-cols-2">
         <div>
-          <dt className="inline font-medium text-ink">Source: </dt>
+          <dt className="inline font-medium text-ink">{t('prices.source')} </dt>
           <dd className="inline">{observation.source_name}</dd>
         </div>
         <div>
-          <dt className="inline font-medium text-ink">Observed: </dt>
+          <dt className="inline font-medium text-ink">{t('prices.observed')} </dt>
           <dd className="inline">{formatObservedTimestamp(observation.observed_at)}</dd>
         </div>
       </dl>

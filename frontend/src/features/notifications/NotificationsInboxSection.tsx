@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { ApiError } from '../../api/client'
+import { useLanguage } from '../i18n/useLanguage'
 import {
   fetchNotificationPreferences,
   listNotifications,
@@ -20,6 +21,7 @@ function formatTime(iso: string): string {
 }
 
 export function NotificationsInboxSection() {
+  const { t } = useLanguage()
   const [items, setItems] = useState<NotificationItem[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [prefs, setPrefs] = useState<NotificationPreference | null>(null)
@@ -95,7 +97,7 @@ export function NotificationsInboxSection() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 id="notifications-inbox-heading" className="text-lg font-semibold text-ink">
-            In-app notifications ({unreadCount} unread)
+            {t('notif.heading')} ({unreadCount})
           </h3>
           <p className="mt-1 text-xs text-muted">
             {prefs?.external_channels_note ??
@@ -123,7 +125,7 @@ export function NotificationsInboxSection() {
               onClick={handleMarkAllRead}
               className="rounded-md border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink disabled:opacity-60"
             >
-              Mark all read
+              {t('notif.markAllRead')}
             </button>
           ) : null}
         </div>

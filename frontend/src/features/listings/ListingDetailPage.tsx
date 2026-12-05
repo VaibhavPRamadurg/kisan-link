@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { ApiError } from '../../api/client'
 import { useAuth } from '../auth/useAuth'
+import { useLanguage } from '../i18n/useLanguage'
 import { upsertCartItem } from '../orders/api'
 import { ListingPriceContext } from '../pricing/ListingPriceContext'
 import { getPublicListing } from './api'
@@ -11,6 +12,7 @@ import type { PublicListing } from './types'
 
 export function ListingDetailPage() {
   const { user } = useAuth()
+  const { t } = useLanguage()
   const { listingId } = useParams<{ listingId: string }>()
   const [listing, setListing] = useState<PublicListing | null>(null)
   const [loading, setLoading] = useState(true)
@@ -94,7 +96,7 @@ export function ListingDetailPage() {
   return (
     <article className="rounded-lg border border-line bg-card p-6">
       <Link to="/consumer" className="text-sm font-medium text-field hover:underline">
-        ← Back to produce catalog
+        {t('listings.backToCatalog')}
       </Link>
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
@@ -192,13 +194,13 @@ export function ListingDetailPage() {
               disabled={addingToCart}
               className="rounded-md bg-field px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
             >
-              {addingToCart ? 'Adding…' : 'Add to cart'}
+              {addingToCart ? t('listings.adding') : t('listings.addToCart')}
             </button>
             <Link
               to="/consumer?tab=orders"
               className="rounded-md border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink"
             >
-              Go to cart & checkout
+              {t('listings.goToCart')}
             </Link>
           </div>
           <p className="text-xs text-muted">
