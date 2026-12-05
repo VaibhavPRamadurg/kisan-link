@@ -15,6 +15,10 @@ export const te: TranslationDict = {
   'nav.signOut': 'సైన్ అవుట్',
   'nav.getStarted': 'ప్రారంభించండి',
   'nav.languageLabel': 'భాషను ఎంచుకోండి',
+  'nav.switchToDark': 'డార్క్ థీమ్‌కు మారండి',
+  'nav.switchToLight': 'లైట్ థీమ్‌కు మారండి',
+  'nav.themeDark': 'డార్క్',
+  'nav.themeLight': 'లైట్',
   'footer.summary':
     'కిసాన్ లింక్ — ధృవీకరించబడిన Agmarknet మండి ధరలు, OpenStreetMap భాగస్వామ్య డెలివరీ మరియు స్పష్టమైన నమూనా చెల్లింపులు.',
   'footer.statusLink': 'సిస్టమ్ స్థితి మరియు పారదర్శకత వివరాలు',

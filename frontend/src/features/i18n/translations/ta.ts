@@ -15,6 +15,10 @@ export const ta: TranslationDict = {
   'nav.signOut': 'வெளியேறு',
   'nav.getStarted': 'தொடங்குக',
   'nav.languageLabel': 'மொழியைத் தேர்ந்தெடுக்கவும்',
+  'nav.switchToDark': 'இருள் தீமுக்கு மாறவும்',
+  'nav.switchToLight': 'ஒளி தீமுக்கு மாறவும்',
+  'nav.themeDark': 'இருள்',
+  'nav.themeLight': 'ஒளி',
   'footer.summary':
     'கிசான் லிங்க் — சரிபார்க்கப்பட்ட Agmarknet மண்டி விலைகள், OpenStreetMap பகிர்வு விநியோகம் மற்றும் மாதிரி கட்டண அமைப்பு.',
   'footer.statusLink': 'அமைப்பு நிலை மற்றும் வெளிப்படைத்தன்மை விவரங்கள்',

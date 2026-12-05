@@ -15,6 +15,7 @@ import { useAuth } from '../features/auth/useAuth'
 import { LanguageSwitcher } from '../features/i18n/LanguageSwitcher'
 import type { TranslationKey } from '../features/i18n/translations/en'
 import { useLanguage } from '../features/i18n/useLanguage'
+import { ThemeToggle } from '../features/theme/ThemeToggle'
 
 interface NavItem {
   to: string
@@ -52,14 +53,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t('nav.skipToMain')}
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-card/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-card/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-3.5">
           <Link to="/" className="group flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-field text-white shadow-sm transition group-hover:bg-field-dark">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-field text-white shadow-sm transition group-hover:bg-field-dark">
               <Sprout className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <span className="block text-base font-bold tracking-tight text-ink">
+              <span className="font-display block text-lg leading-tight font-bold tracking-tight text-ink">
                 {t('brand.name')}
               </span>
               <span className="block text-[11px] font-medium text-muted">
@@ -73,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="flex flex-wrap items-center gap-1.5 text-sm"
           >
             <LanguageSwitcher />
+            <ThemeToggle />
 
             {status === 'authenticated' && user ? (
               <>
@@ -86,8 +88,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className={({ isActive }) =>
                         `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition ${
                           isActive
-                            ? 'bg-field/12 text-field-dark'
-                            : 'text-ink/80 hover:bg-paper hover:text-field'
+                            ? 'bg-field/15 text-field-ink'
+                            : 'text-ink/80 hover:bg-surface hover:text-field-ink'
                         }`
                       }
                     >
@@ -96,13 +98,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </NavLink>
                   )
                 })}
-                <span className="ml-1 rounded-full border border-field/25 bg-field/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-field-dark">
+                <span className="ml-1 rounded-full border border-field/30 bg-field/12 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-field-ink uppercase">
                   {translateRole(user.role)}
                 </span>
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 font-medium text-ink transition hover:bg-paper"
+                  className="ml-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 font-medium text-ink transition hover:bg-surface"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('nav.signOut')}
@@ -115,7 +117,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   end
                   className={({ isActive }) =>
                     `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition ${
-                      isActive ? 'bg-field/12 text-field-dark' : 'text-ink/80 hover:text-field'
+                      isActive
+                        ? 'bg-field/15 text-field-ink'
+                        : 'text-ink/80 hover:bg-surface hover:text-field-ink'
                     }`
                   }
                 >
@@ -126,7 +130,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   to="/status"
                   className={({ isActive }) =>
                     `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition ${
-                      isActive ? 'bg-field/12 text-field-dark' : 'text-ink/80 hover:text-field'
+                      isActive
+                        ? 'bg-field/15 text-field-ink'
+                        : 'text-ink/80 hover:bg-surface hover:text-field-ink'
                     }`
                   }
                 >
@@ -135,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </NavLink>
                 <Link
                   to="/login"
-                  className="rounded-lg px-3 py-1.5 font-medium text-ink transition hover:bg-paper hover:text-field"
+                  className="rounded-lg px-3 py-1.5 font-medium text-ink transition hover:bg-surface hover:text-field-ink"
                 >
                   {t('nav.signIn')}
                 </Link>
@@ -162,7 +168,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <footer className="border-t border-line bg-card/60">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-muted">
           <p>{t('footer.summary')}</p>
-          <Link to="/status" className="font-medium text-field hover:underline">
+          <Link to="/status" className="font-medium text-field-ink hover:underline">
             {t('footer.statusLink')}
           </Link>
         </div>

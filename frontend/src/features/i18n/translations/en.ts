@@ -13,6 +13,10 @@ export const en = {
   'nav.signOut': 'Sign out',
   'nav.getStarted': 'Get started',
   'nav.languageLabel': 'Choose language',
+  'nav.switchToDark': 'Switch to dark theme',
+  'nav.switchToLight': 'Switch to light theme',
+  'nav.themeDark': 'Dark',
+  'nav.themeLight': 'Light',
   'footer.summary':
     'Kisan Link — Verified Agmarknet mandi intelligence, OpenStreetMap shared logistics, and clearly labelled simulated checkout.',
   'footer.statusLink': 'System health & truthfulness disclosures',

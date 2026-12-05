@@ -15,6 +15,10 @@ export const kn: TranslationDict = {
   'nav.signOut': 'ಸೈನ್ ಔಟ್',
   'nav.getStarted': 'ಪ್ರಾರಂಭಿಸಿ',
   'nav.languageLabel': 'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ',
+  'nav.switchToDark': 'ಡಾರ್ಕ್ ಥೀಮ್‌ಗೆ ಬದಲಾಯಿಸಿ',
+  'nav.switchToLight': 'ಲೈಟ್ ಥೀಮ್‌ಗೆ ಬದಲಾಯಿಸಿ',
+  'nav.themeDark': 'ಡಾರ್ಕ್',
+  'nav.themeLight': 'ಲೈಟ್',
   'footer.summary':
     'ಕಿಸಾನ್ ಲಿಂಕ್ — ದೃಢೀಕೃತ ಅಗ್ಮಾರ್ಕ್‌ನೆಟ್ ಮಂಡಿ ದರಗಳು, ಓಪನ್‌ಸ್ಟ್ರೀಟ್‌ಮ್ಯಾಪ್ ಹಂಚಿಕೆ ಸಾಗಾಟ ಮತ್ತು ಪ್ರಾಯೋಗಿಕ ಪಾವತಿ ವ್ಯವಸ್ಥೆ.',
   'footer.statusLink': 'ಸಿಸ್ಟಮ್ ಸ್ಥಿತಿ ಮತ್ತು ಪಾರದರ್ಶಕತೆ ವಿವರಗಳು',

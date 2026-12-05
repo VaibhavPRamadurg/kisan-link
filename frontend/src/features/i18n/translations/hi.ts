@@ -15,6 +15,10 @@ export const hi: TranslationDict = {
   'nav.signOut': 'साइन आउट',
   'nav.getStarted': 'शुरू करें',
   'nav.languageLabel': 'भाषा चुनें',
+  'nav.switchToDark': 'डार्क थीम पर स्विच करें',
+  'nav.switchToLight': 'लाइट थीम पर स्विच करें',
+  'nav.themeDark': 'डार्क',
+  'nav.themeLight': 'लाइट',
   'footer.summary':
     'किसान लिंक — सत्यापित Agmarknet मंडी भाव, OpenStreetMap साझा डिलीवरी और स्पष्ट सिम्युलेटेड भुगतान।',
   'footer.statusLink': 'सिस्टम स्थिति और पारदर्शिता विवरण',

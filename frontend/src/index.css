@@ -1,15 +1,70 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --font-sans: 'Plus Jakarta Sans', 'Inter', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
-  --color-paper: #f6f3ec;
-  --color-ink: #191714;
-  --color-muted: #5a554c;
-  --color-field: #1b5e3b;
-  --color-field-dark: #124229;
-  --color-clay: #9c4a2d;
-  --color-line: #e4dbcb;
+  --font-display:
+    'Fraunces', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans Tamil',
+    'Noto Sans Telugu', Georgia, serif;
+  --font-sans:
+    'Plus Jakarta Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans Tamil',
+    'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+
+  /* Light harvest palette defaults (overridden cleanly in dark mode below) */
+  --color-paper: #f5f1e8;
   --color-card: #ffffff;
+  --color-surface: #ece5d8;
+  --color-ink: #171613;
+  --color-muted: #5a5448;
+  --color-line: #dfd6c4;
+  --color-field: #175c38;
+  --color-field-dark: #0f4227;
+  --color-field-ink: #11472a;
+  --color-clay: #a84a28;
+  --color-gold: #b57b1c;
+}
+
+:root {
+  color-scheme: light dark;
+  accent-color: var(--color-field);
+}
+
+/* Follow OS dark preference when user has not pinned light mode */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    --color-paper: #0e1411;
+    --color-card: #151e19;
+    --color-surface: #1c2821;
+    --color-ink: #f1ede4;
+    --color-muted: #a3afa7;
+    --color-line: #27362d;
+    --color-field: #218551;
+    --color-field-dark: #196b40;
+    --color-field-ink: #6ee7a8;
+    --color-clay: #e07b55;
+    --color-gold: #e5ab42;
+  }
+}
+
+/* Reflect explicit meta[name="color-scheme"] override in CSS */
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']),
+:root.dark {
+  color-scheme: dark;
+  --color-paper: #0e1411;
+  --color-card: #151e19;
+  --color-surface: #1c2821;
+  --color-ink: #f1ede4;
+  --color-muted: #a3afa7;
+  --color-line: #27362d;
+  --color-field: #218551;
+  --color-field-dark: #196b40;
+  --color-field-ink: #6ee7a8;
+  --color-clay: #e07b55;
+  --color-gold: #e5ab42;
 }
 
 html {
@@ -24,6 +79,19 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  line-height: 1.5;
+  text-align: start;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 :focus-visible {
@@ -31,7 +99,35 @@ body {
   outline-offset: 3px;
 }
 
+/* Form controls inherit crisp theme surfaces */
+input,
+select,
+textarea {
+  color-scheme: inherit;
+}
+
 .kisan-map-pin {
   background: transparent;
   border: none;
+}
+
+/* Soften bright map tiles and adapt Leaflet controls in dark mode */
+.dark .leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.06) saturate(0.88);
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: var(--color-card);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+}
+
+.dark .leaflet-control-attribution {
+  background: color-mix(in oklab, var(--color-card) 85%, transparent);
+  color: var(--color-muted);
+}
+
+.dark .leaflet-control-attribution a {
+  color: var(--color-field-ink);
 }
