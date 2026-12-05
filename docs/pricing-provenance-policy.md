@@ -25,7 +25,7 @@ This document defines the truthfulness, provenance, freshness, unit-normalizatio
 
 | `source_kind` | Intended Use | Allowed `verification_status` values |
 | --- | --- | --- |
-| `verified_observed` | Approved, verifiable external or institutional market feed (requires approval gate) | `verified`, `unverified` |
+| `verified_observed` | Approved, verifiable external or institutional market feed (e.g., Phase 10A official Agmarknet / data.gov.in daily mandi sync) | `verified`, `unverified` |
 | `manual` | Admin-entered official bulletin (e.g., APMC yard slip) | `verified`, `unverified`, `estimated`, `demo` |
 | `estimated` | Automated or manual estimation model | **`estimated` only** (server rejects `verified`) |
 | `demo` | Non-production sample data for local development/testing | **`demo` only** (server rejects `verified`) |

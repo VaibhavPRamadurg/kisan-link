@@ -139,7 +139,7 @@ def _parse_raw_record(row: dict[str, Any]) -> AgmarknetRecord | None:
 class HttpAgmarknetClient:
     """Live HTTP client for the official data.gov.in Agmarknet daily prices API."""
 
-    def __init__(self, *, api_key: str, resource_id: str, timeout_seconds: float = 15.0) -> None:
+    def __init__(self, *, api_key: str, resource_id: str, timeout_seconds: float = 45.0) -> None:
         self._api_key = api_key
         self._resource_id = resource_id
         self._timeout = timeout_seconds
@@ -165,16 +165,29 @@ class HttpAgmarknetClient:
             params["filters[commodity]"] = commodity
 
         url = f"{AGMARKNET_API_BASE}/{self._resource_id}"
-        try:
-            with httpx.Client(timeout=self._timeout) as client:
-                response = client.get(url, params=params)
-        except httpx.HTTPError as exc:
-            logger.warning("Agmarknet HTTP request failed: %s", type(exc).__name__)
+        headers = {
+            "Accept": "application/json",
+            "User-Agent": "KisanLink/1.0",
+        }
+        response: httpx.Response | None = None
+        last_exc: Exception | None = None
+        for _attempt in range(2):
+            try:
+                with httpx.Client(timeout=self._timeout, headers=headers) as client:
+                    response = client.get(url, params=params)
+                break
+            except httpx.HTTPError as exc:
+                last_exc = exc
+                logger.warning("Agmarknet HTTP request attempt failed: %s", type(exc).__name__)
+        if response is None:
             raise AppError(
                 status_code=502,
                 code="UPSTREAM_UNAVAILABLE",
-                message="Unable to reach the data.gov.in Agmarknet API right now.",
-            ) from exc
+                message=(
+                    "data.gov.in Agmarknet API timed out or could not be reached. "
+                    "Try filtering by State or Commodity, or retry shortly."
+                ),
+            ) from last_exc
 
         if response.status_code in (401, 403):
             raise AppError(

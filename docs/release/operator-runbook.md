@@ -20,6 +20,8 @@ Copy `.env.example` to `.env` for local development or inject variables via your
 | `CROP_ID_PROVIDER_MODE` | No | `demo_fallback` | `demo_fallback`, `unavailable`, or `gemini_vision` (opt-in with `GEMINI_API_KEY`) |
 | `GEMINI_API_KEY` | Conditional | unset | Required only when `CROP_ID_PROVIDER_MODE=gemini_vision`; inject via secret manager, never log or commit |
 | `GEMINI_CROP_ID_MODEL` | No | `gemini-4-hydrogen` | Current Gemini multimodal model used by `GeminiVisionCropProvider` (`store=False`) |
+| `DATA_GOV_IN_API_KEY` | Conditional | unset | Free API key from `https://data.gov.in` required for live daily Agmarknet mandi price sync (`POST /api/v1/admin/pricing/sync-agmarknet` or `make sync-mandi`); never log or commit |
+| `AGMARKNET_RESOURCE_ID` | No | `9ef84268-d588-465a-a308-a864a43d0070` | Official Government of India Agmarknet Daily Mandi Prices resource ID on `data.gov.in` |
 | `VITE_API_BASE_URL` | Frontend | empty (uses Vite proxy) | Exact HTTPS API origin when frontend and backend are hosted on separate origins |
 
 ## 2. Startup & Health Verification
