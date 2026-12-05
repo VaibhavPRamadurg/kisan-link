@@ -16,6 +16,7 @@ test.describe('Phase 6 shared-delivery logistics E2E', () => {
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/admin/)
+    await page.getByRole('tab', { name: /delivery & map/i }).click()
 
     const logSection = page.locator('section', {
       has: page.getByRole('heading', { name: /shared-delivery logistics/i }),

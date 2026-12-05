@@ -30,6 +30,7 @@ test.describe('Phase 5 cart, orders & simulated payments E2E', () => {
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/admin/)
+    await page.getByRole('tab', { name: /moderation/i }).click()
 
     const modCard = page.locator('article', { hasText: uniqueTitle })
     await expect(modCard).toBeVisible()
@@ -43,8 +44,6 @@ test.describe('Phase 5 cart, orders & simulated payments E2E', () => {
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/consumer/)
 
-    await expect(page.getByText(/simulated payments only — no real money moves/i)).toBeVisible()
-
     const catalogCard = page.locator('article', { hasText: uniqueTitle })
     await expect(catalogCard).toBeVisible()
     await catalogCard.getByRole('link', { name: /view details/i }).click()
@@ -54,6 +53,7 @@ test.describe('Phase 5 cart, orders & simulated payments E2E', () => {
 
     await page.getByRole('link', { name: /go to cart & checkout/i }).click()
     await expect(page).toHaveURL(/\/consumer/)
+    await expect(page.getByText(/simulated payments only — no real money moves/i)).toBeVisible()
 
     await page.getByRole('button', { name: /place order \(simulated payment\)/i }).click()
     const orderCard = page.locator('article', { hasText: uniqueTitle }).first()
@@ -71,6 +71,7 @@ test.describe('Phase 5 cart, orders & simulated payments E2E', () => {
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/farmer/)
+    await page.getByRole('tab', { name: /incoming orders/i }).click()
 
     const farmerOrders = page.locator('section', {
       has: page.getByRole('heading', { name: /incoming produce orders/i }),

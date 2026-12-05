@@ -195,7 +195,7 @@ export function ListingDetailPage() {
               {addingToCart ? 'Adding…' : 'Add to cart'}
             </button>
             <Link
-              to="/consumer"
+              to="/consumer?tab=orders"
               className="rounded-md border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink"
             >
               Go to cart & checkout

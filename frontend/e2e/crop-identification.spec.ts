@@ -20,6 +20,7 @@ test.describe('Phase 4 crop identification foundation E2E', () => {
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/farmer/)
+    await page.getByRole('tab', { name: /crop ai scanner/i }).click()
 
     // 2. Verify prominent demo disclosure is visible before upload
     const cropSection = page.locator('section', {

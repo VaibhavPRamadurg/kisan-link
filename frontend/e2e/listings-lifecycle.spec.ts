@@ -41,6 +41,7 @@ test.describe('Phase 2 produce listing lifecycle & moderation E2E', () => {
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/admin/)
+    await page.getByRole('tab', { name: /moderation/i }).click()
 
     const card = page.locator('article', { hasText: uniqueTitle })
     await expect(card).toBeVisible()

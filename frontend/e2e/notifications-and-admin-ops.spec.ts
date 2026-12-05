@@ -30,14 +30,14 @@ test.describe('Phase 7 notifications, admin audit & aggregate analytics E2E', ()
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/admin/)
-
-    const modCard = page.locator('article', { hasText: uniqueTitle })
-    await expect(modCard).toBeVisible()
-    await modCard.getByRole('button', { name: /^approve$/i }).click()
-
     await expect(
       page.getByRole('heading', { name: /platform aggregate analytics & immutable audit log/i }),
     ).toBeVisible()
+
+    await page.getByRole('tab', { name: /moderation/i }).click()
+    const modCard = page.locator('article', { hasText: uniqueTitle })
+    await expect(modCard).toBeVisible()
+    await modCard.getByRole('button', { name: /^approve$/i }).click()
 
     // 3. Farmer signs back in -> sees in-app notification for the moderated listing & marks it read
     await page.getByRole('button', { name: /sign out/i }).click()
@@ -46,6 +46,7 @@ test.describe('Phase 7 notifications, admin audit & aggregate analytics E2E', ()
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/farmer/)
+    await page.getByRole('tab', { name: /inbox/i }).click()
 
     const notifSection = page.locator('section', {
       has: page.getByRole('heading', { name: /in-app notifications/i }),

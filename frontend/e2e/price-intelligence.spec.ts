@@ -17,6 +17,7 @@ test.describe('Phase 3 price intelligence provenance E2E', () => {
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/admin/)
+    await page.getByRole('tab', { name: /mandi prices/i }).click()
 
     const sourceForm = page.getByRole('form', { name: /1\. register price source/i })
     await sourceForm.getByLabel(/source slug/i).fill(manualSlug)
@@ -52,6 +53,7 @@ test.describe('Phase 3 price intelligence provenance E2E', () => {
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/consumer/)
+    await page.getByRole('tab', { name: /live mandi prices/i }).click()
 
     const pricesSection = page.locator('section', {
       has: page.getByRole('heading', { name: /market price intelligence/i }),

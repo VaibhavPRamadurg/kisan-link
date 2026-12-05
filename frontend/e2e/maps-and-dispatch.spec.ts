@@ -37,6 +37,7 @@ test.describe('Phase 9A Leaflet + OpenStreetMap E2E', () => {
     await page.getByLabel(/password/i).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL(/\/admin/)
+    await page.getByRole('tab', { name: /delivery & map/i }).click()
 
     const mapButtons = page.getByRole('button', { name: /view dispatch map/i })
     if ((await mapButtons.count()) > 0) {
